@@ -1,0 +1,31 @@
+        trust line as printed: "  - The decision log is the enforcement point's own, as the verifier read it: a compromised enfor..."
+FAIL F01    plain honest S1: 39 lines, widest 100, verdict-like lines []; fixed trust line shown whole=True; decision-log trust statement shown=True, shown whole=False (it is 244 chars, the line limit is 100)
+        LIMITS as printed:
+        |   - A result means the record shows the stated criterion; it is not proof that the work is correct.
+        |   - Assumes an honest authorization server, enforcement point, system of record and verifier.
+        |   - Covers only the sources and enforcement point named here; other write paths are not covered.
+        |   - A system of record that omits records is detected only if the decision log names the record.
+        |   - Sources named by the criteria: erp-audit.
+        |   - Source erp-audit was unavailable or incomplete for 4 read(s); nothing was concluded from thos...
+        |   - For at least one criterion the check for matching records outside the task's grants covered o...
+        |   - For at least one criterion the check for matching records outside the task's grants was not p...
+        |   - The decision log is the enforcement point's own, as the verifier read it: a compromised enfor...
+        |   - Records of this task under an unlisted grant were not looked for in erp-audit/purchase_orders...
+        |   - (1 more limit(s) in the JSON report)
+FAIL F02    busy honest report (az=within_authority findings=denied_attempt,unlisted_grant_check_not_p): 47 lines, widest 100; 5 limit lines cut with '...', ['  - (1 more limit(s) in the JSON report)']; statements in the JSON whose operative words are not in the text: ['windowed check', 'skipped check', 'decision-log trust']
+        LIMITS as printed:
+        |   - A result means the record shows the stated criterion; it is not proof that the work is correct.
+        |   - Assumes an honest authorization server, enforcement point, system of record and verifier.
+        |   - Covers only the sources and enforcement point named here; other write paths are not covered.
+        |   - A system of record that omits records is detected only if the decision log names the record.
+        |   - Sources named by the criteria: erp-audit.
+        |   - Source erp-audit was unavailable or incomplete for 4 read(s); nothing was concluded from thos...
+        |   - The caller listed 0 grant(s) for this task; the authorization server holds 2. Only the author...
+        |   - 1 grant(s) listed by the caller belong to another task and were ignored.
+        |   - 1 supplied observation(s) belong to another task and were ignored.
+        |   - For at least one criterion the check for matching records outside the task's grants covered o...
+        |   - (4 more limit(s) in the JSON report)
+FAIL F03    caller adds a foreign grant and a foreign observation: decision-log trust line shown=False, 'unlisted grant not looked for' shown=False; - (4 more limit(s) in the JSON report)
+
+3 case(s) run, 3 FAIL: F01, F02, F03
+exit 1

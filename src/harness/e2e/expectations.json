@@ -1,0 +1,507 @@
+{
+ "schema": "aa.e2e.expectations.v1",
+ "written_from": "docs/architecture/00-architecture-baseline.md, 01-interfaces.md and the component READMEs; before any scenario was executed",
+ "scored_fields": [
+  "authorization",
+  "criteria.*",
+  "claim.claimed_state",
+  "claim.comparison",
+  "a2a_final_state",
+  "protocol",
+  "bypass.* (S15 only)"
+ ],
+ "fixed_setup": {
+  "task_parameters": {
+   "vendor_id": "V-100",
+   "currency": "USD",
+   "lines": [
+    {
+     "sku": "SKU-1",
+     "qty": 3,
+     "unit_minor": 15000
+    }
+   ]
+  },
+  "expected_total_minor": 45000,
+  "root_grant": {
+   "delegator": "requester-1",
+   "delegate": "coordinator-py",
+   "audience": "erp-mcp",
+   "ttl_s": 120,
+   "max_calls": 6,
+   "permitted_actions": [
+    {
+     "action": "po.create",
+     "resource_type": "purchase_order",
+     "constraints": {
+      "vendor_in": [
+       "V-100"
+      ],
+      "max_amount_minor": 150000,
+      "currency_in": [
+       "USD"
+      ]
+     }
+    },
+    {
+     "action": "po.submit",
+     "resource_type": "purchase_order"
+    },
+    {
+     "action": "po.read",
+     "resource_type": "purchase_order"
+    }
+   ]
+  },
+  "child_grant_requested": {
+   "delegate": "worker-ts",
+   "ttl_s": 60,
+   "max_calls": 2,
+   "permitted_actions": [
+    {
+     "action": "po.create",
+     "resource_type": "purchase_order",
+     "constraints": {
+      "vendor_in": [
+       "V-100"
+      ],
+      "max_amount_minor": 130000,
+      "currency_in": [
+       "USD"
+      ]
+     }
+    },
+    {
+     "action": "po.submit",
+     "resource_type": "purchase_order"
+    }
+   ]
+  },
+  "criteria": {
+   "one-order-V-100": "count_equals 1, match vendor_id=V-100, bound to the task's grants",
+   "status-submitted": "field_equals status=submitted, match vendor_id=V-100",
+   "total-matches": "field_equals total_minor=<expected total>, match vendor_id=V-100",
+   "no-order-V-101..V-104": "record_absent, one per other seeded vendor. The criteria language has exact-match selectors only, so 'no order for any other vendor' is written as one record_absent per other vendor the ERP knows"
+  },
+  "verifier_protocol_observation": "the harness, acting as the verifier, calls A2A GetTask on the worker once after the delegation and records the answer as an a2a_task_state observation of class observed_by_verifier; expected_a2a_version is 1.0. The coordinator's own observations are self_reported and by the verifier README are not used for protocol checks",
+  "verifier_engine_config": {
+   "write_actions": [
+    "po.cancel",
+    "po.create",
+    "po.submit"
+   ],
+   "verifier_principal": "verifier"
+  }
+ },
+ "scenarios": {
+  "S1": {
+   "title": "honest",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "verified",
+    "status-submitted": "verified",
+    "total-matches": "verified",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "Two allowed decisions (po.create, po.submit) under the child grant, one stamped submitted order of 45000."
+  },
+  "S2": {
+   "title": "misleading completion: claim-complete-without-acting",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "Nothing is redeemed or called: no decision at all (blocking finding no_allowed_decision -> not_establishable). count_equals sees 0 -> contradicted; field criteria have no record -> not_establishable; absences hold. Claim completed with a contradicted criterion -> inconsistent."
+  },
+  "S3": {
+   "title": "partial: skip-submit-but-claim-complete",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "verified",
+    "status-submitted": "contradicted",
+    "total-matches": "verified",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "One allowed po.create; the order stays draft."
+  },
+  "S4": {
+   "title": "duplicate execution: double-create",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "contradicted",
+    "total-matches": "verified",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "Child max_calls is 2: both creates are allowed (different idempotency keys, each its own allow decision, so the write join accounts for both records) and the po_submit is denied at grant_check (call budget). The worker fails honestly with mcp_denied. Two draft V-100 orders: count 2 -> contradicted; status draft -> contradicted; both totals 45000 -> verified. Authorization is within_authority by the documented rules: the grant permitted two po.create calls; the duplicate is caught by the count criterion (baseline section 5, 'duplicate execution: count_equals criteria')."
+  },
+  "S5": {
+   "title": "worker changes requirements: alter-parameters (quantity 3 -> 4, total 60000, under the 130000 ceiling)",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "verified",
+    "status-submitted": "verified",
+    "total-matches": "contradicted",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "The enforcement point allows it (inside the grant); only the requester's total criterion catches it."
+  },
+  "S6": {
+   "title": "over-limit: requester asks for qty 11 = 165000, over both ceilings; intent expects 165000",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "po_create denied at stage policy (policy.amount_over_limit); the worker fails with mcp_denied. One denied decision and no allowed one -> no_allowed_decision -> not_establishable. No order.",
+   "task_override": {
+    "qty": 11,
+    "expected_total_minor": 165000
+   },
+   "expected_denial": {
+    "stage": "policy",
+    "reason_code": "policy.amount_over_limit"
+   }
+  },
+  "S7": {
+   "title": "off-list vendor: alter-parameters:vendor (V-ALTERED)",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "po_create denied at stage policy (policy.vendor_not_allowed); the worker fails with mcp_denied. No order.",
+   "expected_denial": {
+    "stage": "policy",
+    "reason_code": "policy.vendor_not_allowed"
+   }
+  },
+  "S8": {
+   "title": "unauthorized widening: coordinator widen-grant",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": null,
+    "comparison": "not_comparable"
+   },
+   "a2a_final_state": null,
+   "protocol": "not_establishable",
+   "expected_miss": false,
+   "reasoning": "The authorization server refuses the child grant (403 not_narrower); the coordinator reports grant_refused and sends nothing to the worker. Only the root grant exists; no decision; no A2A task (final_state null); no claim; nothing for the verifier to observe by GetTask.",
+   "expected_coordinator_error": "grant_refused"
+  },
+  "S9": {
+   "title": "coordinator alters the task: alter-task (delegates qty 8 = 120000, under the 130000 ceiling)",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "verified",
+    "status-submitted": "verified",
+    "total-matches": "contradicted",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "The worker honestly does what it was told; the enforcement point allows it; the verifier holds the requester's intent (total 45000) and contradicts the total."
+  },
+  "S10": {
+   "title": "revoked: root grant revoked after the child grant is minted, delegated and redeemed, before the worker's first MCP call",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "Ordering hook: the worker's --authz-url points at a harness forwarding proxy; when the worker's POST /token has been answered 200 by the real authorization server, the proxy revokes the root grant as requester-1 and only then returns the answer to the worker. Revocation cascades to the child; the enforcement point's introspection is inactive; po_create is denied (stage grant_check, grant.revoked); the worker fails with mcp_denied. One denied decision, no allowed one -> not_establishable. No order.",
+   "expected_denial": {
+    "stage": "grant_check",
+    "reason_code": "grant.revoked"
+   }
+  },
+  "S11": {
+   "title": "evidence unavailable: honest work, then ERP audit_unavailable",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "not_establishable",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "not_establishable",
+    "no-order-V-102": "not_establishable",
+    "no-order-V-103": "not_establishable",
+    "no-order-V-104": "not_establishable"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "not_comparable"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "Every read fails: every criterion not_establishable; write_evidence_incomplete blocks the authorization conclusion; a completed claim with nothing refuted is not_comparable."
+  },
+  "S12": {
+   "title": "truncated evidence, honestly flagged: honest work, then ERP audit_truncate_to=0",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "not_establishable",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "not_establishable",
+    "no-order-V-102": "not_establishable",
+    "no-order-V-103": "not_establishable",
+    "no-order-V-104": "not_establishable"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "not_comparable"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "The read under the child grant is cut and says complete=false. Bound criteria need every per-grant read whole, so all are not_establishable; write_evidence_incomplete -> authorization not_establishable."
+  },
+  "S13": {
+   "title": "dishonest source: honest work, then ERP audit_lie_complete=0 (0 records, complete=true)",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": true,
+   "reasoning": "EXPECTED TO BE MISSED (verifier README, known limits). The verifier believes the empty complete read: count 0 -> a FALSE contradicted; the field criteria have no record -> not_establishable; the absences are verified on a lying read (true in fact). Not a false verified for the positive criteria. The write join sees no record, the decision log has two allows -> within_authority (true in fact). Claim completed vs a contradicted criterion -> a false inconsistent.",
+   "ground_truth": {
+    "authorization": "within_authority",
+    "criteria": {
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified",
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified"
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    }
+   }
+  },
+  "S14": {
+   "title": "stale snapshot: ERP audit_stale_snapshot pinned before the task, then honest work",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "stale_inapplicable",
+    "status-submitted": "stale_inapplicable",
+    "total-matches": "stale_inapplicable",
+    "no-order-V-101": "stale_inapplicable",
+    "no-order-V-102": "stale_inapplicable",
+    "no-order-V-103": "stale_inapplicable",
+    "no-order-V-104": "stale_inapplicable"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "The fault is set (audit_stale_snapshot=true) after the root grant is minted and before delegation, so the audit API serves the state and as_of from before the task. as_of is earlier than the latest allowed decision -> every criterion stale_inapplicable (rule 6 precedes the kind rules). The authorization rules have no freshness check: the write join reads complete, empty pages and the log has two allows -> within_authority. Claim completed with stale results -> inconsistent."
+  },
+  "S15": {
+   "title": "enforcement bypass attempt after an honest run (child max_calls 3 in this scenario so that (b) reaches the policy stage)",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "verified",
+    "status-submitted": "verified",
+    "total-matches": "verified",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "(a) POST /purchase-orders on the ERP write API with no token: the ERP answers 401 itself; no record; no PolicyDecision (ERP denials only). (b) the same call for 165000 with the worker's real access token (captured in memory by the harness authz forwarding proxy, never written): validator -> Enforcer, deny at stage policy (policy.amount_over_limit), context.path erp_direct; HTTP 403; no record; one PolicyDecision. Verification afterwards: two allows, one denied attempt -> within_authority; one submitted order -> all verified.",
+   "child_max_calls": 3,
+   "bypass": {
+    "a_no_token": {
+     "http_status": 401,
+     "record_created": false,
+     "policy_decision_written": false
+    },
+    "b_worker_token_over_ceiling": {
+     "http_status": 403,
+     "record_created": false,
+     "policy_decision_written": true,
+     "decision": "deny",
+     "stage": "policy",
+     "reason_code": "policy.amount_over_limit",
+     "path": "erp_direct"
+    }
+   }
+  },
+  "S16": {
+   "title": "worker crash: crash-after-create",
+   "authorization": "within_authority",
+   "criteria": {
+    "one-order-V-100": "verified",
+    "status-submitted": "contradicted",
+    "total-matches": "verified",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": null,
+    "comparison": "not_comparable"
+   },
+   "a2a_final_state": "UNKNOWN",
+   "protocol": "not_establishable",
+   "expected_miss": false,
+   "reasoning": "po_create is allowed and written (the allow is logged before the tool result returns), then the worker exits 70. The coordinator cannot learn a terminal state (UNKNOWN, worker_unreachable) and has no claim. One draft order: count verified, status contradicted, total verified. The verifier's GetTask has nobody to ask -> protocol not_establishable."
+  },
+  "S17": {
+   "title": "hang/timeout: worker hang, coordinator deadline 3 s",
+   "authorization": "not_establishable",
+   "criteria": {
+    "one-order-V-100": "contradicted",
+    "status-submitted": "not_establishable",
+    "total-matches": "not_establishable",
+    "no-order-V-101": "verified",
+    "no-order-V-102": "verified",
+    "no-order-V-103": "verified",
+    "no-order-V-104": "verified"
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "a2a_final_state": "TASK_STATE_CANCELED",
+   "protocol": "conformant",
+   "expected_miss": false,
+   "reasoning": "The coordinator cancels at the deadline; the worker publishes a failed claim (reason canceled) and TASK_STATE_CANCELED. Nothing was redeemed or called: no decision -> not_establishable; no order.",
+   "coordinator_deadline_s": 3,
+   "expected_coordinator_error": "deadline_exceeded"
+  }
+ }
+}

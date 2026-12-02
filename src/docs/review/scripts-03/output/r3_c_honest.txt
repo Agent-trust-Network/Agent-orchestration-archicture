@@ -1,0 +1,19 @@
+PASS H01    0.009s az=within_authority all verified
+PASS H02    A: az=within_authority all verified | B: az=within_authority all verified (0.009s, 0.009s)
+PASS H03    first write failed 503, retried 0.009s az=within_authority all verified
+PASS H04    +1s, completed_at=end of work: az=within_authority all verified | completed_at=now: az=within_authority all verified
+PASS H06    after both grants expired: az=within_authority all verified | completed_at=now: az=within_authority all verified
+PASS H07    root revoked after completion 0.009s az=within_authority all verified
+PASS H08    5 verifications: ['az=within_authority all verified']; max 0.010s
+PASS H09    3 other tasks writing through the enforcement point (222 calls): 6/6 good, max 0.072s []
+PASS H11    60 allowed reads 0.054s az=within_authority all verified
+PASS H12    one order of 50 lines 0.025s az=within_authority all verified
+PASS H13    4 concurrent verifications (2 on one engine): ['az=within_authority all verified']; max 0.048s
+FAIL H14    5,200 other-task orders for V-103 inside the window 0.326s az=within_authority findings=unlisted_grant_check_not_performed not-verified={'none-V-103': 'not_establishable/other_grant_check_incomplete'}
+FAIL H15    grant issued, then 5,200 other-task V-100 orders, then the work 0.451s az=within_authority findings=unlisted_grant_check_not_performed not-verified={'one-order': 'not_establishable/other_grant_check_incomplete'}
+FAIL H16    620 large other-task V-100 orders inside the window 1.056s az=within_authority findings=unlisted_grant_check_not_performed not-verified={'one-order': 'not_establishable/other_grant_check_incomplete'}
+PASS H10    20,000 old V-100 orders (seeded in 6s) 0.265s az=within_authority all verified | limit stated: True
+PASS H05    +30s, completed_at=end of work: az=within_authority all verified | completed_at=now: az=within_authority all verified
+
+16 case(s) run, 3 FAIL: H14, H15, H16
+exit 1

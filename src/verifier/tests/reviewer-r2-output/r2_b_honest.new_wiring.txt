@@ -1,0 +1,18 @@
+PASS H01     verdict=MATCH authorization=within_authority criteria=['verified'] teardown_clean=True harness_error=None
+PASS H02     A: authorization=within_authority; 7/7 verified | B: authorization=within_authority; 7/7 verified
+PASS H03     authorization=within_authority; 7/7 verified | attempt 1: TASK_STATE_FAILED (worker_failed:mcp_error); attempt 2: TASK_STATE_COMPLETED; claim comparison=consistent
+PASS H03B    authorization=within_authority; 7/7 verified | first submit error=True (erp_error); second submit error=False
+PASS H03C    second submit denied=True ['grant.call_budget_exhausted']; verifier: status-submitted=contradicted authorization=within_authority
+PASS H03D    authorization=within_authority; 7/7 verified | replay=True same order=True
+PASS H04     {'+1s': True, '+1s again': True, '+30s': True, '+40s (both grants expired)': True}
+PASS H05     authorization=within_authority; 7/7 verified | revoke HTTP 200, 2 grant(s) revoked
+PASS H06     first: authorization=within_authority; 7/7 verified | second: authorization=within_authority; 7/7 verified | identical=True
+PASS H07     authorization=within_authority; 7/7 verified | direct create HTTP 201; findings=['write_joined_by_fields']
+PASS H08     authorization=within_authority; 7/7 verified | coordinator read denied=False
+PASS H09     authorization=within_authority; 7/7 verified | approve HTTP 200/200
+PASS H10     authorization=within_authority; 7/7 verified | first attempt denied=True; denied_attempts=1
+PASS H11     authorization=within_authority; 7/7 verified
+PASS H12     authorization=within_authority; 7/7 verified | ERP holds 151 orders
+
+15 case(s) run, 0 FAIL: none
+exit 0

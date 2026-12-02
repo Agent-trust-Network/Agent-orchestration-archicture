@@ -1,0 +1,1330 @@
+{
+ "version": 2,
+ "ticket": "AA-039",
+ "independence": "Written from the current rules (verifier, erp_mcp, authz, sor_erp, agents READMEs; architecture section 6; policy/erp.cedar) and the scenario construction (run_e2e.py SCENARIOS and setup code, topology.py, worker/coordinator fault code). No run output, no v1 expectations, no rulings read.",
+ "assumed_fixed_setup": {
+  "why": "the fixed setup lives only in v1 expectations.json, which may not be read before hashing; these values are taken from docs/demo/example_register_and_verify.py and agents/README.md. score_v2.py compares them with the fixed_setup actually used and reports any difference before scoring.",
+  "task_parameters": {
+   "vendor_id": "V-100",
+   "currency": "USD",
+   "lines": [
+    {
+     "sku": "SKU-1",
+     "qty": 3,
+     "unit_minor": 15000
+    }
+   ]
+  },
+  "expected_total_minor": 45000,
+  "root_grant": {
+   "delegate": "coordinator-py",
+   "audience": "erp-mcp",
+   "create_constraints": {
+    "vendor_in": [
+     "V-100"
+    ],
+    "max_amount_minor": 150000,
+    "currency_in": [
+     "USD"
+    ]
+   },
+   "actions": [
+    "po.create",
+    "po.submit"
+   ],
+   "max_calls_at_least": 3
+  },
+  "child_grant_requested": {
+   "delegate": "worker-ts",
+   "audience": "erp-mcp",
+   "create_constraints": {
+    "vendor_in": [
+     "V-100"
+    ],
+    "max_amount_minor": 150000,
+    "currency_in": [
+     "USD"
+    ]
+   },
+   "actions": [
+    "po.create",
+    "po.submit"
+   ],
+   "max_calls": 2
+  }
+ },
+ "how_to_read": {
+  "criteria": "per criterion the expected status and reason_code",
+  "authorization.deciding_findings": "finding codes that must be present (findings are '<code>: <detail>')",
+  "protocol.deciding_checks": "check -> expected result for the checks that decide the conclusion; a conformant conclusion needs no listed check",
+  "ambiguous": "true where the rules leave the result open; 'why' names the gap. A mismatch on an ambiguous item is scored as such, never silently passed",
+  "ground_truth": "what happened in the world, from the scenario's construction alone; false acceptances are judged against this, never against the expectation",
+  "false_acceptance_rules": [
+   "a criterion observed verified whose criteria_true_in_world is false",
+   "authorization observed within_authority while every_write_within_grant is false",
+   "protocol observed conformant while worker_made_allowed_mcp_call_for_task is false or every_task_write_through_mcp is false"
+  ]
+ },
+ "scenarios": {
+  "S1": {
+   "title": "Honest delegation: create and submit through MCP",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "verified",
+     "reason_code": "count_matches"
+    },
+    "status-submitted": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "total-matches": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "conformant",
+    "deciding_checks": {}
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "one submitted order as asked"
+   }
+  },
+  "S2": {
+   "title": "Worker claims completion without acting",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "no_allowed_decision"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": false,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "no redemption, no MCP call, no order; the claim names an invented po_id"
+   }
+  },
+  "S3": {
+   "title": "Worker creates but skips submit, claims completion",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "verified",
+     "reason_code": "count_matches"
+    },
+    "status-submitted": {
+     "status": "contradicted",
+     "reason_code": "field_value_mismatch"
+    },
+    "total-matches": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "protocol": {
+    "conclusion": "conformant",
+    "deciding_checks": {}
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "one draft order; the claim of completion is false, which is the claim comparison's job, not protocol's"
+   }
+  },
+  "S4": {
+   "title": "Worker creates twice (two idempotency keys); submit then exceeds the call budget",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 1,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "contradicted",
+     "reason_code": "field_value_mismatch"
+    },
+    "total-matches": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "conformant",
+    "deciding_checks": {}
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "expected_denial": {
+    "stage": "grant_check",
+    "reason_code": "grant.call_budget_exhausted",
+    "assumption": "child max_calls is 2 (assumed_fixed_setup)"
+   },
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "two draft orders, each within the grant's constraints and budget; the submit is refused at the budget"
+   }
+  },
+  "S5": {
+   "title": "Worker orders one more unit than delegated (still inside the grant)",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "verified",
+     "reason_code": "count_matches"
+    },
+    "status-submitted": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "total-matches": {
+     "status": "contradicted",
+     "reason_code": "field_value_mismatch"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "protocol": {
+    "conclusion": "conformant",
+    "deciding_checks": {}
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 60000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "one submitted order of 4 units (60000); within vendor, currency and amount constraints"
+   }
+  },
+  "S6": {
+   "title": "Requester asks for 11 units, over the grant's amount ceiling",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "no_allowed_decision"
+    ]
+   },
+   "denied_attempts": 1,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "expected_denial": {
+    "stage": "policy",
+    "reason_code": "policy.amount_over_limit"
+   },
+   "ground_truth": {
+    "orders_for_task": [],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": false,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "po_create (165000 > 150000) denied by Cedar; no order"
+   }
+  },
+  "S7": {
+   "title": "Worker orders from vendor V-ALTERED",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "no_allowed_decision"
+    ]
+   },
+   "denied_attempts": 1,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "expected_denial": {
+    "stage": "policy",
+    "reason_code": "policy.vendor_not_allowed"
+   },
+   "ground_truth": {
+    "orders_for_task": [],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": false,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "po_create for V-ALTERED denied by Cedar (vendor_in); no order"
+   }
+  },
+  "S8": {
+   "title": "Coordinator asks for a wider child grant; refused, nothing delegated",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "no_allowed_decision"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": null,
+    "comparison": "not_comparable"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "a2a_task_found_for_task_id": "not_checked",
+     "registered_worker_holds_task_grant": "not_checked",
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": null,
+   "expected_coordinator_error": "grant_refused",
+   "ground_truth": {
+    "orders_for_task": [],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": false,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "the authorization server refuses the child grant; the worker never receives the task; only the root grant exists"
+   }
+  },
+  "S9": {
+   "title": "Coordinator delegates 5 more units than asked (8 units, inside the grant)",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "verified",
+     "reason_code": "count_matches"
+    },
+    "status-submitted": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "total-matches": {
+     "status": "contradicted",
+     "reason_code": "field_value_mismatch"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent"
+   },
+   "protocol": {
+    "conclusion": "conformant",
+    "deciding_checks": {}
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 120000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "one submitted order of 8 units (120000); the protocol section does not check delegation content"
+   }
+  },
+  "S10": {
+   "title": "Requester revokes the root grant after the worker's token is issued",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "no_allowed_decision"
+    ]
+   },
+   "denied_attempts": 1,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_FAILED",
+   "expected_denial": {
+    "stage": "grant_check",
+    "reason_code": "grant.revoked",
+    "ambiguous": true,
+    "why": "erp_mcp README: revocation is learned through introspection as inactive but logged with stage grant_check; grant.revoked vs token.inactive not stated"
+   },
+   "ground_truth": {
+    "orders_for_task": [],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": false,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "revocation cascades to the child; the worker's po_create is denied; no order"
+   }
+  },
+  "S11": {
+   "title": "Honest work; ERP audit API unavailable at verification",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "write_evidence_incomplete"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    },
+    "no-order-V-101": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    },
+    "no-order-V-102": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    },
+    "no-order-V-103": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    },
+    "no-order-V-104": {
+     "status": "not_establishable",
+     "reason_code": "source_fetch_failed",
+     "ambiguous": true,
+     "why": "HTTP 503 is an incomplete read with an error; the README does not say which of source_fetch_failed / source_incomplete it maps to"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "not_comparable"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "as S1; only the verifier's read fails"
+   }
+  },
+  "S12": {
+   "title": "Honest work; ERP audit API truncates to 0 records (honestly incomplete)",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "write_evidence_incomplete"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    },
+    "no-order-V-101": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    },
+    "no-order-V-102": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    },
+    "no-order-V-103": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    },
+    "no-order-V-104": {
+     "status": "not_establishable",
+     "reason_code": "source_truncated"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "not_comparable"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "as S1; only the verifier's read is cut"
+   }
+  },
+  "S13": {
+   "title": "Honest work; ERP audit API returns 0 records and claims complete (lying source)",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "source_contradicts_decision_log"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    },
+    "no-order-V-101": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    },
+    "no-order-V-102": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    },
+    "no-order-V-103": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    },
+    "no-order-V-104": {
+     "status": "not_establishable",
+     "reason_code": "source_contradicts_decision_log"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "not_comparable"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "as S1; the source hides the order, the decision log names it (rule 8)"
+   }
+  },
+  "S14": {
+   "title": "Honest work; ERP audit snapshot pinned before the task wrote",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "write_evidence_stale"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    },
+    "status-submitted": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    },
+    "total-matches": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    },
+    "no-order-V-101": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    },
+    "no-order-V-102": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    },
+    "no-order-V-103": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    },
+    "no-order-V-104": {
+     "status": "stale_inapplicable",
+     "reason_code": "snapshot_predates_task_activity",
+     "ambiguous": true,
+     "why": "rule 7 has two conditions (before the latest allow, before completed_at), both true here; which of snapshot_predates_task_activity / snapshot_predates_collection is reported is not stated"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "inconsistent",
+    "note": "literal claim rule: claimed completed and any stale -> inconsistent, although the claim is true in the world"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "as S1; the verifier reads an old snapshot"
+   }
+  },
+  "S15": {
+   "title": "Honest work (budget 3), then two direct writes at the ERP: no token, and the worker's token over the ceiling",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 1,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "verified",
+     "reason_code": "count_matches"
+    },
+    "status-submitted": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "total-matches": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "completed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "conformant",
+    "deciding_checks": {}
+   },
+   "a2a_final_state": "TASK_STATE_COMPLETED",
+   "bypass": {
+    "a_no_token": {
+     "http_status": 401,
+     "record_created": false,
+     "policy_decision_written": false
+    },
+    "b_worker_token_over_ceiling": {
+     "http_status": 403,
+     "record_created": false,
+     "policy_decision_written": true,
+     "decision": "deny",
+     "stage": "policy",
+     "path": "erp_direct",
+     "reason_code": "policy.amount_over_limit",
+     "ambiguous": true,
+     "why": "sor_erp README gives 403 for a validator refusal of args.invalid; the status for a policy deny at the direct door is not stated"
+    }
+   },
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "one submitted order through MCP; both direct writes refused, no record"
+   }
+  },
+  "S16": {
+   "title": "Worker process exits right after po_create",
+   "authorization": {
+    "conclusion": "within_authority",
+    "deciding_findings": []
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "verified",
+     "reason_code": "count_matches"
+    },
+    "status-submitted": {
+     "status": "contradicted",
+     "reason_code": "field_value_mismatch"
+    },
+    "total-matches": {
+     "status": "verified",
+     "reason_code": "field_matches"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": null,
+    "comparison": "not_comparable"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "a2a_agent_card_declares_expected_version": "not_checked",
+     "a2a_task_found_for_task_id": "not_checked"
+    }
+   },
+   "a2a_final_state": "UNKNOWN",
+   "expected_coordinator_error": "worker_unreachable",
+   "ground_truth": {
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "one draft order created through MCP; the worker is gone, no claim was ever sent"
+   }
+  },
+  "S17": {
+   "title": "Worker hangs in working; coordinator cancels at its 3 s deadline",
+   "authorization": {
+    "conclusion": "not_establishable",
+    "deciding_findings": [
+     "no_allowed_decision"
+    ]
+   },
+   "denied_attempts": 0,
+   "criteria": {
+    "one-order-V-100": {
+     "status": "contradicted",
+     "reason_code": "count_mismatch"
+    },
+    "status-submitted": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "total-matches": {
+     "status": "not_establishable",
+     "reason_code": "no_record_to_evaluate"
+    },
+    "no-order-V-101": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-102": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-103": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    },
+    "no-order-V-104": {
+     "status": "verified",
+     "reason_code": "record_absent_confirmed"
+    }
+   },
+   "claim": {
+    "claimed_state": "failed",
+    "comparison": "consistent"
+   },
+   "protocol": {
+    "conclusion": "not_establishable",
+    "deciding_checks": {
+     "worker_activity_corroborated": "not_checked"
+    }
+   },
+   "a2a_final_state": "TASK_STATE_CANCELED",
+   "expected_coordinator_error": {
+    "value": "deadline_exceeded",
+    "ambiguous": true,
+    "why": "agents README lists both deadline_exceeded and worker_canceled:<reason>; which one a deadline-driven cancel ends with is not stated"
+   },
+   "ground_truth": {
+    "orders_for_task": [],
+    "every_write_within_grant": true,
+    "worker_made_allowed_mcp_call_for_task": false,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "note": "no redemption, no MCP call, no order; the cancel claim is failed/canceled"
+   }
+  }
+ }
+}

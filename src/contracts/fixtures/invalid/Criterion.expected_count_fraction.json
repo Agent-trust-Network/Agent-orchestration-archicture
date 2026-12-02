@@ -1,0 +1,9 @@
+{
+  "criterion_id": "c3",
+  "kind": "count_equals",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "expected_count": 1.5
+}

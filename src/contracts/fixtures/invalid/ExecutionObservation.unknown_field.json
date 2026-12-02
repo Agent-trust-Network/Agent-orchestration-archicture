@@ -1,0 +1,12 @@
+{
+  "observation_id": "obs-0001",
+  "task_id": "task-0001",
+  "at": "2026-11-16T10:00:04Z",
+  "kind": "agent_claim",
+  "source_class": "self_reported",
+  "data": {
+    "claimed_state": "completed",
+    "po_id": "PO-7"
+  },
+  "verified": true
+}

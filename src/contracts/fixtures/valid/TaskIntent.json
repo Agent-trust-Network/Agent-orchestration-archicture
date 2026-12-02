@@ -1,0 +1,78 @@
+{
+  "task_id": "task-0001",
+  "requester": {
+    "principal_id": "user:alice",
+    "kind": "human",
+    "issuer": "authz-sim"
+  },
+  "created_at": "2026-11-16T10:00:00Z",
+  "deadline": "2026-11-16T10:05:00.250Z",
+  "summary": "Raise a PO for vendor V-100 under 500",
+  "parameters": {
+    "vendor_id": "V-100",
+    "amount": 420,
+    "currency": "EUR"
+  },
+  "acceptance_criteria": [
+    {
+      "criterion_id": "c1",
+      "kind": "record_exists",
+      "source_id": "erp-audit",
+      "selector": {
+        "collection": "purchase_orders",
+        "match": {
+          "vendor_id": "V-100",
+          "line_count": 1,
+          "rush": false,
+          "cancelled_by": null
+        },
+        "bound_to_grant": true
+      },
+      "description": "A purchase order exists for this grant"
+    },
+    {
+      "criterion_id": "c3",
+      "kind": "count_equals",
+      "source_id": "erp-audit",
+      "selector": {
+        "collection": "purchase_orders"
+      },
+      "expected_count": 1
+    },
+    {
+      "criterion_id": "c4",
+      "kind": "field_equals",
+      "source_id": "erp-audit",
+      "selector": {
+        "collection": "purchase_orders"
+      },
+      "field": "vendor_id",
+      "expected": "V-100"
+    },
+    {
+      "criterion_id": "c6",
+      "kind": "field_in_range",
+      "source_id": "erp-audit",
+      "selector": {
+        "collection": "purchase_orders"
+      },
+      "field": "amount",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "criterion_id": "c8",
+      "kind": "field_in_set",
+      "source_id": "erp-audit",
+      "selector": {
+        "collection": "purchase_orders"
+      },
+      "field": "status",
+      "allowed": [
+        "submitted",
+        "approved",
+        2
+      ]
+    }
+  ]
+}

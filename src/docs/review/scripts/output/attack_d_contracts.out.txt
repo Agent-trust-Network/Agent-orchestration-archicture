@@ -1,0 +1,8 @@
+FAIL D01    11010 mutations; 7 path(s) disagree, 0 crash: {'AssuranceReport/authorization/denied_attempts': ["'-1': from_dict=True validate=False"], 'Criterion/allowed': ["'[]': from_dict=False validate=True"], 'Criterion/max': ["'-1': from_dict=False validate=True"], 'Criterion/min': ["'100000000000000000000000': from_dict=False validate=True", "'9223372036854775808': from_dict=False validate=True"], 'TaskIntent/acceptance_criteria/*/allowed': ["'[]': from_dict=False validate=True"], 'TaskIntent/acceptance_criteria/*/max': ["'-1': from_dict=False validate=True"], 'TaskIntent/acceptance_criteria/*/min': ["'100000000000000000000000': from_dict=False validate=True", "'9223372036854775808': from_dict=False validate=True"]} {}
+FAIL D02    {'PolicyDecision.resource': 'CRASH RecursionError', 'validate': 'CRASH RecursionError', 'canonical_json': 'CRASH RecursionError'}
+FAIL D03    exit code 1; traceback: True; last line: RecursionError: maximum recursion depth exceeded
+PASS D04    {'list values': 'not_establishable', 'object values': 'not_establishable', 'bool po_id': 'outside_authority', 'empty': 'not_establishable', 'float total': 'outside_authority', '10^400 in range min=0': 'verified', 'mixed scalar and object field': 'contradicted'}
+PASS D05    text render longest line: 100 chars; 25 lines
+PASS D06    injected verdict lines: 0
+
+6 attack(s) run, 3 succeeded: D01, D02, D03

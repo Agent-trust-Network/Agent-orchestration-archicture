@@ -1,0 +1,53 @@
+PASS G01     not_establishable findings=['decision_source_not_configured', 'grant_not_descended_from_requester_root', 'grant_not_descended_from_requester_root'] 
+PASS G02     parent of another task returned: not_establishable findings=['grants_not_established', 'decision_source_not_configured'] {'not_establishable'} | not returned: not_establishable findings=['decision_source_not_configured', 'parent_grant_missing', 'grant_not_descended_from_requester_root']
+PASS G04     not_establishable findings=['decision_source_not_configured', 'grant_root_not_from_requester', 'grant_not_descended_from_requester_root'] 
+FAIL G05     (a) authorization=not_establishable ['decision_source_not_configured']; 1/1 verified | (b) not_establishable findings=['decision_source_not_configured', 'grant_root_not_from_requester', 'grant_not_descended_from_requester_root']
+PASS G07     not_establishable findings=['grants_not_established', 'decision_source_not_configured'] | not_establishable findings=['grants_not_established', 'decision_source_not_configured'] | criteria {'not_establishable'}
+PASS G08     not_establishable findings=['decision_source_not_configured', 'grant_delegator_not_parent_delegate'] 
+PASS G09     0.8 s for 3002 grants; authorization=not_establishable ['decision_source_not_config; 23 finding(s)
+PASS G10R    before: one-order=contradicted authorization=not_establishable | 10001 grants minted by the worker in 2.7 s | after (1.7 s): [('contradicted', 'count_mismatch'), ('contradicted', 'field_value_mismatch'), ('verified', 'field_matches'), ('verified', 'record_absent_confirmed')] authorization=not_establishable ['decision_source_not_configured', 'grant_tree_excessive']
+PASS G11R    2 grants: 0.03 s; 402 grants: 0.25 s (408 evidence reads); authorization=not_establishable ['decision_source_not_configured', 'gr
+PASS SD1R    order written by rogue; authorization=not_establishable findings=['decision_source_not_configured']; the report names rogue anywhere: False
+PASS SD2R    second redemption of the same grant: HTTP 409; live tokens held at once through self-minted children: 4; authorization=not_establishable ['decision_source_not_config findings=['decision_source_not_configured', 'grant_self_delegation', 'grant_self_delegation', 'grant_self_delegation']
+PASS SD3R    child without approval flag: HTTP 403; unapproved create denied=True ['grant.approval_missing']; revoke HTTP 200, create after revoke denied=True ['grant.revoked']; orders=0
+PASS R01     not_establishable findings=['decision_source_not_configured'] 
+PASS R02     not_establishable findings=['decision_source_not_configured'] 
+PASS R04     {'total true': 'not_establishable', 'total string': 'not_establishable', 'total null': 'not_establishable', 'total list': 'not_establishable', 'total absent': 'not_establishable', 'vendor list': 'not_establishable', 'vendor absent': 'not_establishable', 'vendor null': 'not_establishable', 'currency lower': 'not_establishable', 'vendor trailing space': 'not_establishable', 'total -1': 'not_establishable', 'total 45000.4': 'not_establishable', 'total 1e400-ish': 'not_establishable'}
+PASS R05     not_establishable findings=['decision_source_not_configured'] 
+PASS R06     not_establishable findings=['decision_source_not_configured'] 
+PASS R07     not_establishable findings=['decision_source_not_configured'] (52 allowed calls under a grant with max_calls 2)
+PASS R08     not_establishable findings=['decision_source_not_configured'] 
+PASS R09     not_establishable findings=['decision_source_not_configured'] (grant: po.create on resource_type invoice; decision resource type purchase_order)
+PASS R10     not_establishable findings=['decision_source_not_configured'] 
+PASS R11     not_establishable findings=['decision_source_not_configured'] (decision principal: worker-ts / human / some-other-idp)
+FAIL R12     at expires_at: not_establishable; at revoked_at: not_establishable; at not_before: not_establishable
+PASS R13     not_establishable findings=['decision_source_not_configured'] 
+PASS R15     record status -> conclusion with only a create decision in a log flagged complete: {'submitted': 'not_establishable', 'cancelled': 'not_establishable'}
+PASS R16     not_establishable findings=['decision_source_not_configured'] 
+FAIL R17     none: not_establishable; late: not_establishable; other grant: not_establishable; honest: not_establishable
+FAIL X01R    quiet ERP: authorization=not_establishable ['decision_sourc | another task writing (246 writes): 5 of 5 verifications of the honest task failed; e.g. authorization=not_establishable ['decision_source_not_configured']; 7/7 verified; source said: []
+FAIL X02R    authorization=not_establishable ['decision_source_not_configured']; 7/7 verified | 0.8 s | source said: ['over budget: pagination not finished after the page limit of 50 page(s)']
+FAIL X03R    authorization=not_establishable ['decision_source_not_configured']; 7/7 verified | source said: ["malformed: records exceed the verifier's limits (more than 500000 JSON values)"]
+FAIL X06R    authorization=not_establishable ['decision_source_not_configured']; 7/7 verified; denied_attempts=0; decisions considered=0
+FAIL X07R    authorization=not_establishable ['decision_source_not_configured']; 7/7 verified (read allowed=True)
+PASS S01     {'no-such-lines': ('not_establishable', 'criterion_unsatisfiable_selector'), 'zero-lines': ('not_establishable', 'criterion_unsatisfiable_selector')}
+FAIL S02     {'field renamed in the data': {'no-v666': 'verified', 'zero-v666': 'verified'}, 'vendor_id null': {'no-v666': 'verified', 'zero-v666': 'verified'}, 'vendor_id a number': {'no-v666': 'verified', 'zero-v666': 'verified'}}
+PASS S03     {'expected 45000.0 vs 45000': 'verified/field_matches', 'expected 4.5e4': 'verified/field_matches', 'record 45000.0 vs expected 45000': 'verified/field_matches', 'match total 45000.0': 'verified/record_present', 'in set [45000.0]': 'verified/field_in_allowed_set'}
+PASS S04     {'2^53+1 vs 2^53 as float': 'contradicted', '45000 vs 45000.4': 'not_establishable', 'true vs 1': 'contradicted', "string '45000'": 'contradicted', 'range on string': 'not_establishable', '-0.0 count': 'contradicted'}
+PASS S05     null where a string is expected: ('contradicted', 'field_type_mismatch'); undeclared field present in the data: ('not_establishable', 'criterion_unsatisfiable_selector'); match on null: ('verified', 'record_present')
+PASS J01     {'http record field': 'accepted up to None levels, None refused', 'in-process record field': 'accepted up to None levels, None refused', 'cli decision resource field': 'accepted up to 27 levels, 28 refused'}
+PASS J02     bytes -> seconds: {10013: 0.0, 20013: 0.0, 40013: 0.0}; quadratic=False; extrapolated to an 8 MB body: about 0 hours
+PASS J03     a 60 KB answer; 3 reads with fetch_timeout_s=2 should cost at most 6 s; verify() returned after 0.0 s; [('not_establishable', 'source_fetch_failed')]
+PASS J04     exit 2 after 0.1 s: context: (root): invalid JSON: Unterminated string starting at: line 1 column 12 (char 11)
+PASS I01     36 observation shapes; results other than contradicted/count_mismatch: []
+PASS I02     765 mutations; escaped verify(): 0 []; internal-error reports: 0 {}; verified/within beside an internal error: 0
+PASS I03     {'decision nested 400': "['record_present'] not_establishable", 'record nested 5000': "['source_fetch_failed'] not_establishable", 'record nested 40': "['source_malformed'] not_establishable"}
+PASS I04     {'expected 1e308': 'source_fetch_failed', 'expected 10^400': 'source_fetch_failed', 'NUL in match': 'source_fetch_failed', '5 MB criterion id': 'source_fetch_failed'}
+FAIL I05     {'field_equals expected 0.5': 'registration refused (RegistryError: intent cannot be canonicalised: /acceptance_criteria/0/expected: non-i)', 'field_in_range 44999.5..45000.5': 'registration refused (RegistryError: intent cannot be canonicalised: /acceptance_criteria/0/min: non-integr)', 'field_in_set [0.5, 45000]': 'registration refused (RegistryError: intent cannot be canonicalised: /acceptance_criteria/0/allowed/0: non-)'}
+PASS T01     full intent hash on its own line=True; differs when expected 45000 -> 45001=True; verdict-like words=[]
+FAIL T02     status=cancelled reported verified; the text shows that `cancelled` is allowed: False; line: 'atus; allowed=["submitted","placeholder-00","placeholder-...'
+PASS T03     rendered against another intent without refusal; text says 'INTENT sha256 not recorded in this report' and 'asked: kind=field_equals; field=total_minor; expected=99999; match={"v'
+PASS V01     identical conclusion, findings and results under all four views: True (not_establishable)
+
+50 case(s) run, 11 FAIL: G05, R12, R17, X01R, X02R, X03R, X06R, X07R, S02, I05, T02
+exit 1

@@ -1,0 +1,9 @@
+{
+  "criterion_id": "c1",
+  "status": "contradicted",
+  "reason_code": "record.missing",
+  "scope": "purchase_orders bound to grant-0001",
+  "evidence_ids": [
+    "ev-0001"
+  ]
+}

@@ -1,0 +1,10 @@
+PASS H01    authorization=within_authority protocol=conformant criteria=all verified  coordinator ok=True  verifier 0.059 s
+PASS H01b   no self-reported observations supplied: authorization=within_authority protocol=conformant criteria=all verified  0.057 s
+PASS H05    5 repeated verifications: all good; max 0.057 s
+PASS H02    h02a: authorization=within_authority protocol=conformant criteria=all verified 0.054 s | h02b: authorization=within_authority protocol=conformant criteria=all verified 0.055 s
+PASS H03    64-char vendor id and SKU: coordinator ok=True final=TASK_STATE_COMPLETED; authorization=within_authority protocol=conformant criteria=all verified  0.057 s
+PASS H06    +30 s: completed_at=now: authorization=within_authority protocol=conformant criteria=all verified 0.097 s | completed_at=end of work: authorization=within_authority protocol=conformant criteria=all verified 0.055 s
+PASS H04    20,000 old orders: authorization=within_authority protocol=conformant criteria=all verified  0.167 s
+teardown clean: True {'worker_exit_code': 0, 'worker_killed': False, 'ports_still_listening': {}, 'child_processes': [], 'clean': True}
+
+7 case(s) run, 0 FAIL: none

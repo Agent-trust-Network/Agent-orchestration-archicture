@@ -1,0 +1,7 @@
+{
+  "action": "po.create",
+  "resource_type": "purchase_order",
+  "constraints": [
+    "V-100"
+  ]
+}

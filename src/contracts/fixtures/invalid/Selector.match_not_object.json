@@ -1,0 +1,7 @@
+{
+  "collection": "purchase_orders",
+  "match": [
+    "vendor_id"
+  ],
+  "bound_to_grant": true
+}

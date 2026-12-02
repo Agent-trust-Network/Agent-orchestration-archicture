@@ -1,0 +1,4 @@
+{
+  "action": "po.read",
+  "resource_type": "purchase_order"
+}

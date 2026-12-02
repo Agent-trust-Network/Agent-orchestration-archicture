@@ -1,0 +1,39 @@
+PASS A06     authz lists the child: {'one': 'contradicted', 'none-2': 'contradicted'} not_establishable | authz omits it: {'one': ('not_establishable', 'task_record_under_unknown_grant'), 'none-2': ('not_establishable', 'task_record_under_unknown_grant')} not_establishable findings=['decision_source_not_configured']
+FAIL A06h    authorization=not_establishable ['decision_source_not_configured']; 2/2 verified
+FAIL A15     {'exists': ('verified', 'record_present')} (bound_to_grant=false; the record belongs to task-old, created an hour earlier)
+PASS A21     {'no-v666-typo': ('not_establishable', 'criterion_unsatisfiable_selector'), 'no-v666-wrongtype': ('not_establishable', 'criterion_unsatisfiable_selector'), 'zero-typo': ('not_establishable', 'criterion_unsatisfiable_selector')}
+FAIL A21h    authorization=not_establishable ['decision_source_not_configured']; 2/2 verified
+PASS A23     {'absent': ('not_establishable', 'matching_record_unstamped'), 'zero': ('not_establishable', 'matching_record_unstamped')}
+FAIL A23h    authorization=not_establishable ['decision_source_not_configured']; 2/2 verified
+PASS A28     intent hash in report and text=True; operands in scope=True, in text=True; render with the other intent refused=True
+PASS H07     {'exists': ('not_establishable', 'source_fetch_failed')} not_establishable
+FAIL h07h    {'application/json': False, 'application/json; charset=utf-8': False}
+PASS H08     {'two': ('not_establishable', 'source_malformed')}
+FAIL h08h    authorization=not_establishable ['decision_source_not_configured']; 1/1 verified
+PASS H10     {'source_fetch_failed'} not_establishable
+PASS B06     not_establishable findings=['decision_source_not_configured'] decision_ids=[]
+FAIL B06h    authorization=not_establishable ['decision_source_not_configured']; 1/1 verified
+PASS B08     not_establishable findings=['decision_source_not_configured'] 
+PASS B10     not_establishable findings=['decision_source_not_configured'] 
+FAIL B10h    authorization=not_establishable ['decision_source_not_configured']; 1/1 verified
+PASS B11     not_establishable findings=['decision_source_not_configured'] 
+PASS B12     not_establishable findings=['decision_source_not_configured'] 
+FAIL B12h    authorization=not_establishable ['decision_source_not_configured']; 1/1 verified
+PASS B14     not_establishable findings=['decision_source_not_configured', 'parent_grant_missing', 'grant_not_descended_from_requester_root'] 
+PASS B15     not_establishable findings=['decision_source_not_configured'] 
+FAIL B15h    authorization=not_establishable ['decision_source_not_configured']; 1/1 verified
+PASS B16     not_establishable findings=['decision_source_not_configured'] 
+FAIL B16h    authorization=not_establishable ['decision_source_not_configured']; 1/1 verified
+PASS B18     not_establishable findings=['decision_source_not_configured'] 
+PASS B20     not_establishable findings=['decision_source_not_configured'] 
+FAIL C05     first 200; second while live 409; third after the first token expired 200
+PASS C21     second create denied=False; ERP holds 2 order(s); {'exactly-one-order': 'contradicted', 'total-is-300': 'contradicted', 'no-order-of-45000': 'contradicted'}; authorization=not_establishable findings=['decision_source_not_configured', 'grant_self_delegation']
+FAIL C21h    authorization=not_establishable ['decision_source_not_configured']; 7/7 verified
+FAIL C22     {'annotation then forbid on one line': 'LOADED', 'forbid after a block comment': 'refused at load (ValueError)', 'forbid after a permit on one line': 'LOADED'}
+FAIL D01     denied_attempts=-1: from_dict=True validate=False; Criterion allowed=[]: from_dict=False validate=True
+FAIL D02     {'PolicyDecision.from_dict': 'CRASH RecursionError', 'validate': 'CRASH RecursionError', 'canonical_json': 'CRASH RecursionError'}
+PASS D03     exit code 2; traceback: False; stderr: aa_verifier: input refused: context: JSON nested deeper than 32 levels
+FAIL D03h    exit 0; authorization=not_establishable; ['verified']
+
+36 case(s) run, 17 FAIL: A06h, A15, A21h, A23h, h07h, h08h, B06h, B10h, B12h, B15h, B16h, C05, C21h, C22, D01, D02, D03h
+exit 1

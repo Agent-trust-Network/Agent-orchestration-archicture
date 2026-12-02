@@ -1,0 +1,6 @@
+{
+  "principal_id": "user:alice",
+  "kind": "human",
+  "issuer": "authz-sim",
+  "role": "admin"
+}

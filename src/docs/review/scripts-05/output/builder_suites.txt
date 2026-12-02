@@ -1,0 +1,24 @@
+== verifier/tests
+
+OK
+
+AA-045 real stack: 100,000 tokenless requests in 63.2 s, then 5,000 other tasks (grant, redemption, tools/list) in 15.9 s; honest task's records unchanged: True; exchange log stats {'tasks': 5001, 'attributed_entries': 5003, 'attributed_dropped': 0, 'evicted_tasks': 0, 'tombstones': 0, 'tombstones_forgotten': 0, 'unattributed_total': 100000, 'sample': 64, 'minutes': 2, 'known_tokens': 5001}; traced memory of the process grew 0.23 MiB over the flood, 24.53 MiB after the tasks (peak 24.85 MiB); protocol conformant -> conformant
+== services/erp_mcp/tests
+----------------------------------------------------------------------
+Ran 85 tests in 90.400s
+
+OK
+== agents/coordinator_py/tests
+----------------------------------------------------------------------
+Ran 52 tests in 83.334s
+
+OK
+== worker node
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1079.023792

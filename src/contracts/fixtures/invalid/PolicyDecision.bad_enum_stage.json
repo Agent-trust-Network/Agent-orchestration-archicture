@@ -1,0 +1,20 @@
+{
+  "decision_id": "dec-0002",
+  "at": "2026-11-16T10:00:03Z",
+  "pep_id": "erp-mcp",
+  "pdp": "cedar 4.x",
+  "principal": {
+    "principal_id": "agent:worker-ts",
+    "kind": "agent",
+    "issuer": "authz-sim"
+  },
+  "grant_id": null,
+  "task_id": null,
+  "action": "po.create",
+  "resource": {},
+  "decision": "deny",
+  "reason_codes": [
+    "token.expired"
+  ],
+  "stage": "vibes"
+}

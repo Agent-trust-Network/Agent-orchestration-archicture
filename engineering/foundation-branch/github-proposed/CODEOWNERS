@@ -1,0 +1,13 @@
+# Changes to the gates, the frozen manifest, the lint baseline, CI, what git ignores, the dependency locks and the
+# operating rules need the repository owner. INERT until branch protection requires code-owner review (D-F2):
+# today nothing enforces this file. One GitHub account owning everything is not independent human review.
+/tools/quality/ @davebushiri
+/.github/ @davebushiri
+/.gitignore @davebushiri
+/uv.lock @davebushiri
+/pyproject.toml @davebushiri
+/agents/worker_ts/package-lock.json @davebushiri
+/CLAUDE.md @davebushiri
+/.claude/ @davebushiri
+/docs/architecture/adr.md @davebushiri
+/docs/engineering/DECISIONS.md @davebushiri

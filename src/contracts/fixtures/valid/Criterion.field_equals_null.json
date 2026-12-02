@@ -1,0 +1,10 @@
+{
+  "criterion_id": "c5",
+  "kind": "field_equals",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "field": "cancelled_by",
+  "expected": null
+}

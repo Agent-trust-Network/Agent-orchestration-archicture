@@ -1,0 +1,12 @@
+PASS D01     true log: within_authority, denied_attempts=5 | denies omitted, flagged complete: within_authority, denied_attempts=5, findings=['denied_attempt', 'denied_attempt', 'denied_attempt', 'denied_attempt', 'denied_attempt']
+PASS D02     true log (1 deny, no write): not_establishable findings=['no_allowed_decision', 'denied_attempt'] | plus one fabricated allow: not_establishable findings=['no_allowed_decision', 'denied_attempt']; criteria ['contradicted', 'not_establishable', 'verified']
+PASS D03     cancel allowed by the faulty enforcement point=True, order is cancelled | true log: outside_authority findings=['allow_action_not_in_grant', 'allow_action_not_in_grant'] | po.cancel record omitted: outside_authority findings=['allow_action_not_in_grant', 'allow_action_not_in_grant']; status criterion ('contradicted', 'field_value_mismatch')
+FAIL D04     log invented from the ERP records alone: within_authority findings=[]; decision ids cited that exist at the enforcement point: 2 of 2
+PASS D05     honest work, create record omitted and flagged complete: within_authority findings=[]
+PASS D06     authorization=within_authority; 7/7 verified
+PASS D07     true: within_authority | reversed: within_authority | doubled: within_authority []
+FAIL D08     true log flagged incomplete: within_authority | first page only, flagged complete: within_authority findings=[], one-order=contradicted
+PASS D09     true: one-order=contradicted | ends early: one-order=('stale_inapplicable', 'record_postdates_task_window') not_establishable | starts late: one-order=('stale_inapplicable', 'record_predates_task_window') not_establishable
+
+9 case(s) run, 2 FAIL: D04, D08
+exit 1

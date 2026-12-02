@@ -1,0 +1,10 @@
+{
+  "criterion_id": "c6",
+  "kind": "field_in_range",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "min": 0,
+  "max": 500
+}

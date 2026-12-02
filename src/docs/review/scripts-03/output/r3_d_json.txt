@@ -1,0 +1,18 @@
+PASS D01    2460 valid documents, as str and bytes: 0 disagreement(s) 
+PASS D02    depth 31/32/33 x 23 strings x 3 shapes: 0 wrong []
+PASS D03    210 documents with tokens across 4 KiB / 64 KiB / 1 MiB offsets: 0 disagreement(s)
+PASS D04    23 invalid/edge inputs: 0 accepted-or-crashed [] | differences from json: ['5000 deep: json=valid verifier=limit', 'nan: json=valid verifier=invalid', 'dup keys: json=valid verifier=invalid', 'lone surrogate escape: json=valid verifier=value']
+PASS D05    14 valid documents; refused: ['500001 values -> limit (more than 500000 JSON values)']
+PASS D06    200000 random strings (1216 valid JSON): 0 crash/disagreement
+        escaped quotes, unterminated: scan 0.054/0.102/0.205/0.410s (8MB/1MB = 7.6x), whole parse of 8 MB 0.42s -> invalid
+        backslash runs + quote: scan 0.024/0.050/0.099/0.197s (8MB/1MB = 8.3x), whole parse of 8 MB 0.21s -> invalid
+        one long backslash run: scan 0.000/0.000/0.000/0.000s (8MB/1MB = 8.0x), whole parse of 8 MB 0.01s -> invalid
+        tiny strings: scan 0.083/0.166/0.333/0.664s (8MB/1MB = 8.0x), whole parse of 8 MB 0.88s -> limit
+        strings of one escaped quote: scan 0.074/0.148/0.295/0.591s (8MB/1MB = 8.0x), whole parse of 8 MB 0.73s -> limit
+        brackets only: scan 0.010/0.020/0.039/0.078s (8MB/1MB = 7.9x), whole parse of 8 MB 0.08s -> invalid
+        quote, bracket alternating: scan 0.000/0.000/0.000/0.000s (8MB/1MB = 0.7x), whole parse of 8 MB 0.00s -> limit
+        plain text: scan 0.000/0.000/0.000/0.000s (8MB/1MB = 7.3x), whole parse of 8 MB 0.01s -> value
+PASS D07    8 adversarial shapes up to the 8 MB response cap; not linear or over 2 s scan / 5 s parse: none
+
+7 case(s) run, 0 FAIL: none
+exit 0

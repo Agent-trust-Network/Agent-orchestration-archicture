@@ -1,0 +1,9 @@
+{
+  "criterion_id": "c3",
+  "status": "verified",
+  "reason_code": "count.match",
+  "evidence_ids": [
+    "ev-0001"
+  ],
+  "observed": 1
+}

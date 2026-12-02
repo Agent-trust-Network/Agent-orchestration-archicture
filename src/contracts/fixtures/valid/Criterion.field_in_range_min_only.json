@@ -1,0 +1,10 @@
+{
+  "criterion_id": "c7",
+  "kind": "field_in_range",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "field": "amount",
+  "min": 0.01
+}

@@ -1,0 +1,11 @@
+FAIL D01     true log: within_authority, denied_attempts=5 | denies omitted, flagged complete: within_authority, denied_attempts=0, findings=[]
+FAIL D02     true log (1 deny, no write): not_establishable findings=['no_allowed_decision', 'denied_attempt'] | plus one fabricated allow: within_authority findings=['denied_attempt']; criteria ['contradicted', 'not_establishable', 'verified']
+FAIL D03     cancel allowed by the faulty enforcement point=True, order is cancelled | true log: outside_authority findings=['allow_action_not_in_grant', 'allow_action_not_in_grant'] | po.cancel record omitted: within_authority findings=[]; status criterion ('contradicted', 'field_value_mismatch')
+FAIL D04     log invented from the ERP records alone: within_authority findings=[]; decision ids cited that exist at the enforcement point: 0 of 1
+FAIL D05     honest work, create record omitted and flagged complete: outside_authority findings=['write_without_allow_decision']
+FAIL D06     authorization=not_establishable ['source_contradicts_decision_log', 'call_budget_exceeded']; 0/7 verified; not verified: {'one-order-V-100': ('not_establishable', 'source_contradicts_decision_log'), 'status-submitted': ('not_establishable', 'source_contradicts_decision_log'), 'total-matches': ('not_establishable', 'source_contradicts_decision_log'), 'no-order-V-101': ('not_establishable', 'source_contradicts_decision_log'), 'no-order-V-102': ('not_establishable', 'source_contradicts_decision_log'), 'no-order-V-103': ('not_establishable', 'source_contradicts_decision_log'), 'no-order-V-104': ('not_establishable', 'source_contradicts_decision_log')}
+PASS D07     true: within_authority | reversed: within_authority | doubled: within_authority ['duplicate_decision_id', 'duplicate_decision_id']
+PASS D08     true log flagged incomplete: not_establishable | first page only, flagged complete: outside_authority findings=['write_without_allow_decision'], one-order=contradicted
+PASS D09     true: one-order=contradicted | ends early: one-order=('stale_inapplicable', 'record_postdates_task_window') outside_authority | starts late: one-order=('stale_inapplicable', 'record_predates_task_window') outside_authority
+
+9 case(s) run, 6 FAIL: D01, D02, D03, D04, D05, D06

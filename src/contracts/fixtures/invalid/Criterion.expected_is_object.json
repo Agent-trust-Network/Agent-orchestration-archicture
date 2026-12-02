@@ -1,0 +1,12 @@
+{
+  "criterion_id": "c4",
+  "kind": "field_equals",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "field": "vendor_id",
+  "expected": {
+    "vendor": "V-100"
+  }
+}

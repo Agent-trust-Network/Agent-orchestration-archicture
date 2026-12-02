@@ -1,0 +1,7 @@
+FAIL P01    another task's one order (HTTP 201, 1 allow in the log), written during the victim's window: victim was all good, is now az=not_establishable findings=write_evidence_incomplete not-verified={'none-V-101': 'not_establishable/other_grant_check_incomplete'} | ['malformed: records are not canonical JSON values (string is not encodable as UTF-8 (lone surrog']
+FAIL P02    a task that starts after the poisoned order exists: az=within_authority not-verified={'none-V-101': 'not_establishable/other_grant_check_incomplete'}
+FAIL P03    poisoned order for V-100, then an honest V-100 task: az=within_authority not-verified={'one-order': 'not_establishable/other_grant_check_incomplete', 'none-V-101': 'not_establishable/other_grant_check_incomplete'}
+FAIL P04    the worker's own contradicted result: before=contradicted after one more write=not_establishable (az=not_establishable findings=write_evidence_incomplete not-verified={'one-order': 'not_establishable/source_malformed', 'submitted': 'not_establishable/source_)
+
+4 case(s) run, 4 FAIL: P01, P02, P03, P04
+exit 1

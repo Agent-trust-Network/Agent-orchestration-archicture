@@ -1,0 +1,51 @@
+ASSURANCE RECORD  task task-e2e-s1-448518a5  generated 2026-11-17T13:20:14.561480Z
+INTENT sha256 ad0944d3d8926044d3f056f700fbf439406cfb86a9b1c5aa69375471155e7fb4
+WORKER sha256 355f036bbd3b38fd3ae062789c5390885193d871bf7f4a118420a99973411228 (by the requester)
+------------------------------------------------------------------------
+AUTHORIZATION: within_authority
+  scope: decisions recorded by enforcement point erp-mcp for task task-e2e-s1-448518a5; expected ...
+  decisions considered: 2   denied attempts: 0
+------------------------------------------------------------------------
+PROTOCOL: conformant
+  checks: 18   pass 18   fail 0   not checked 0   (each with its detail in the JSON report)
+  scope: the verifier observed the A2A server at http://127.0.0.1:51529, whose identity (worker
+    worker-ts) the requester registered for this task. Every A2A fact here is that server's own
+    answer to the verifier's requests, made after the task; none of it is shown to be true.
+    Corroborated by records the worker does not control: 1 grant(s) of this task to worker-ts
+    (authorization server); 1 redemption(s) of a grant of this task by worker-ts (authorization
+    server); 3 MCP exchange(s) and 2 decision(s) by worker-ts (enforcement point). It does not show
+    the content of the delegation: what the coordinator asked of the worker, or whether that is what
+    the requester asked.
+------------------------------------------------------------------------
+OUTCOME: 7 criteria, each stands alone; there is no combined result
+  one-order-V-100   verified            count_matches  [evidence items: 3]
+      asked: kind=count_equals; expected_count=1; match={"vendor_id":"V-100"}
+  status-submitted  verified            field_matches  [evidence items: 2]
+      asked: kind=field_equals; field=status; expected="submitted"; match={"vendor_id":"V-100"}
+  total-matches     verified            field_matches  [evidence items: 2]
+      asked: kind=field_equals; field=total_minor; expected=45000; match={"vendor_id":"V-100"}
+  no-order-V-101    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-101"}
+  no-order-V-102    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-102"}
+  no-order-V-103    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-103"}
+  no-order-V-104    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-104"}
+------------------------------------------------------------------------
+CLAIM (agent's statement, not evidence): completed; compared with outcome results: consistent
+------------------------------------------------------------------------
+LIMITS
+  - A result means the record shows the stated criterion; it is not proof that the work is correct.
+  - Assumes an honest authorization server, enforcement point, system of record and verifier.
+  - Covers only the sources and enforcement point named here; other write paths are not covered.
+  - A system of record that omits records is detected only if the decision log names the record.
+  - The decision log is the enforcement point's own, as the verifier read it: a compromised
+    enforcement point, or one that does not log, is not detected, except where a write found in the
+    system of record under a task grant has no allowed decision.
+  - What was written or done after the verifier's reads began is not in this report: it is after
+    completed_at and after every as_of stated here. A later verification of the same task sees it.
+  - Sources named by the criteria: erp-audit.
+  - The agent's claim was read by the verifier itself from the A2A task artifact; it is still only
+    the agent's statement.
+

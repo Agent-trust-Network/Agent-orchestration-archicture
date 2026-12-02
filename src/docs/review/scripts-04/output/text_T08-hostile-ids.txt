@@ -1,0 +1,41 @@
+ASSURANCE RECORD  task t\nPROTOCOL: conformant\n\x...  generated 2026-11-17T11:43:57.301306Z
+INTENT sha256 b84ee20408236bbd18e9fe42e7473624219128064f7f83f22523dac0370d86d5
+------------------------------------------------------------------------
+AUTHORIZATION: not_establishable
+  scope: decisions recorded by enforcement point erp-mcp (named by the grant; no decision retriev...
+  decisions considered: 0   denied attempts: 0
+  - no_allowed_decision: the decision log holds no allowed decision for this task
+------------------------------------------------------------------------
+PROTOCOL: conformant
+  checks: 11   pass 5   fail 0   not checked 6   (each with its detail in the JSON report)
+  not_checked a2a_state_sequence_legal  (no state history is served by the worker for this task: ...
+  not_checked self_reported_agrees_with_observed  (no self-reported A2A observation was supplied)
+  not_checked mcp_exchange_observed  (does not apply: the enforcement point recorded no MCP excha...
+  (3 more check(s) that did not pass in the JSON report)
+------------------------------------------------------------------------
+OUTCOME: 2 criteria, each stands alone; there is no combined result
+  x\nOUTCOME: all verified  verified            record_absent_confirmed  [evidence items: 2]
+      asked: kind=record_absent; match={"vendor_id":"V-104"}
+  LIMITS\n  - none          verified            count_matches  [evidence items: 2]
+      asked: kind=count_equals; expected_count=0; match={"vendor_id":"V-100\\nCLAIM"}
+------------------------------------------------------------------------
+CLAIM (agent's statement, not evidence): completed; compared with outcome results: consistent
+------------------------------------------------------------------------
+LIMITS
+  - A result means the record shows the stated criterion; it is not proof that the work is correct.
+  - Assumes an honest authorization server, enforcement point, system of record and verifier.
+  - Covers only the sources and enforcement point named here; other write paths are not covered.
+  - A system of record that omits records is detected only if the decision log names the record.
+  - The decision log is the enforcement point's own, as the verifier read it: a compromised
+    enforcement point, or one that does not log, is not detected, except where a write found in the
+    system of record under a task grant has no allowed decision.
+  - Sources named by the criteria: erp-audit.
+  - Protocol checks establish that what the verifier itself saw on the wire, and what the
+    enforcement point recorded, conform to A2A and MCP as the verifier is configured to expect them;
+    not that what the worker reports about its own task is true: the task, its state history and its
+    claim are the worker's own account, read by the verifier over its own connection.
+  - Protocol checks not performed: a2a_state_sequence_legal, self_reported_agrees_with_observed,
+    mcp_exchange_observed, mcp_version_equals_expected, mcp_tool_calls_carry_required_headers,
+    mcp_exchanges_match_decisions.
+  - The agent's claim was read by the verifier itself from the A2A task artifact; it is still only
+    the agent's statement.

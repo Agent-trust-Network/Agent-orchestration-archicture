@@ -1,0 +1,18 @@
+{
+  "task_id": "task-0002",
+  "requester": {
+    "principal_id": "svc:scheduler",
+    "kind": "service"
+  },
+  "created_at": "2026-11-16T10:00:00+00:00",
+  "acceptance_criteria": [
+    {
+      "criterion_id": "c2",
+      "kind": "record_absent",
+      "source_id": "erp-audit",
+      "selector": {
+        "collection": "purchase_orders"
+      }
+    }
+  ]
+}

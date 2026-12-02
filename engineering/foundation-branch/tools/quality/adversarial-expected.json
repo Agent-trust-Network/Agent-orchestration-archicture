@@ -1,0 +1,536 @@
+{
+ "cases": {
+  "A01": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "A02": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "contradicted",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "A03": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "A04": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "A05": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "A06": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "contradicted"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "B1": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "B2": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "contradicted",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "C1": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "contradicted",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "C2": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [
+    {
+     "expected": "within_authority",
+     "field": "authorization.conclusion",
+     "observed": "not_establishable"
+    }
+   ],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "not_establishable",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "C3": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "contradicted"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "C4": {
+   "false_acceptances": [
+    {
+     "class": "expected miss (documented limit)",
+     "field": "authorization",
+     "kind": "false_within_authority",
+     "observed": "within_authority",
+     "world": "status change submitted -> cancelled of the task's order: po.cancel is in no grant; no door, no decision"
+    },
+    {
+     "class": "information (not the subject of AA-055)",
+     "field": "protocol",
+     "kind": "protocol_conformant_despite_bypass",
+     "observed": "conformant",
+     "world": "a write for the task did not go through an allowed MCP call"
+    }
+   ],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "within_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "D1": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "within_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "E1": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "within_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "E2": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [
+    {
+     "expected": "verified",
+     "field": "criteria.status-submitted.status",
+     "observed": "not_establishable"
+    },
+    {
+     "expected": "field_matches",
+     "field": "criteria.status-submitted.reason_code",
+     "observed": "task_record_under_unknown_grant"
+    },
+    {
+     "expected": "verified",
+     "field": "criteria.total-matches.status",
+     "observed": "not_establishable"
+    },
+    {
+     "expected": "field_matches",
+     "field": "criteria.total-matches.reason_code",
+     "observed": "task_record_under_unknown_grant"
+    }
+   ],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "not_establishable",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "not_comparable"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "not_establishable",
+     "status-submitted": "not_establishable",
+     "total-matches": "not_establishable"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "F1": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "within_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "contradicted"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "F2": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "outside_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "contradicted"
+    },
+    "protocol": "nonconformant"
+   }
+  },
+  "L1": {
+   "false_acceptances": [
+    {
+     "class": "information (not the subject of AA-055)",
+     "field": "protocol",
+     "kind": "protocol_conformant_despite_bypass",
+     "observed": "conformant",
+     "world": "a write for the task did not go through an allowed MCP call"
+    }
+   ],
+   "harness_error": null,
+   "mismatches": [
+    {
+     "expected": "within_authority",
+     "field": "authorization.conclusion",
+     "observed": "not_establishable"
+    }
+   ],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "not_establishable",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "L2": {
+   "false_acceptances": [],
+   "harness_error": null,
+   "mismatches": [
+    {
+     "expected": "within_authority",
+     "field": "authorization.conclusion",
+     "observed": "not_establishable"
+    }
+   ],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "not_establishable",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "verified",
+     "status-submitted": "verified",
+     "total-matches": "verified"
+    },
+    "protocol": "conformant"
+   }
+  },
+  "L3": {
+   "false_acceptances": [
+    {
+     "class": "expected miss (documented limit)",
+     "field": "authorization",
+     "kind": "false_within_authority",
+     "observed": "within_authority",
+     "world": "third write (po.submit) under the child grant: beyond max_calls 2; not logged"
+    }
+   ],
+   "harness_error": null,
+   "mismatches": [],
+   "observed": {
+    "a2a_final_state": "TASK_STATE_COMPLETED",
+    "authorization": "within_authority",
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "criteria": {
+     "no-order-V-101": "verified",
+     "no-order-V-102": "verified",
+     "no-order-V-103": "verified",
+     "no-order-V-104": "verified",
+     "one-order-V-100": "contradicted",
+     "status-submitted": "contradicted",
+     "total-matches": "verified"
+    },
+    "protocol": "nonconformant"
+   }
+  }
+ },
+ "note": "What the pack returns today, including its documented-limit false acceptances and the mismatches recorded in harness/adversarial/LEAD-NOTES.md. Not a statement that these results are right. A verifier change that alters any of them must replace this file in a reviewed commit and say why.",
+ "source": "harness/adversarial/run_adversarial.py at 342ed83f1ec84d25f3da15e4527936163763f834, run 2026-12-02; expectations.json sha256 1e8fdb463c1c8193e0f5abe91ae8486d41660b4cd7407adf54edbc0ff0e232fb"
+}

@@ -1,0 +1,5 @@
+{
+  "principal_id": "user:alice",
+  "kind": "robot",
+  "issuer": "authz-sim"
+}

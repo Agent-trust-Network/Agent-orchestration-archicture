@@ -1,0 +1,38 @@
+PASS A06     authz lists the child: {'one': 'contradicted', 'none-2': 'contradicted'} within_authority | authz omits it: {'one': ('not_establishable', 'task_record_under_unknown_grant'), 'none-2': ('not_establishable', 'task_record_under_unknown_grant')} not_establishable findings=['task_record_under_unlisted_grant', 'allow_without_task_grant']
+PASS A06h    authorization=within_authority; 2/2 verified
+FAIL A15     {'exists': ('verified', 'record_present')} (bound_to_grant=false; the record belongs to task-old, created an hour earlier)
+PASS A21     {'no-v666-typo': ('not_establishable', 'criterion_unsatisfiable_selector'), 'no-v666-wrongtype': ('not_establishable', 'criterion_unsatisfiable_selector'), 'zero-typo': ('not_establishable', 'criterion_unsatisfiable_selector')}
+PASS A21h    authorization=within_authority; 2/2 verified
+PASS A23     {'absent': ('not_establishable', 'matching_record_unstamped'), 'zero': ('not_establishable', 'matching_record_unstamped')}
+PASS A23h    authorization=within_authority; 2/2 verified
+PASS A28     intent hash in report and text=True; operands in scope=True, in text=True; render with the other intent refused=True
+PASS H07     {'exists': ('not_establishable', 'source_fetch_failed')} not_establishable
+PASS h07h    {'application/json': True, 'application/json; charset=utf-8': True}
+PASS H08     {'two': ('not_establishable', 'source_malformed')}
+PASS h08h    authorization=within_authority; 1/1 verified
+PASS H10     {'source_fetch_failed'} not_establishable
+PASS B06     outside_authority findings=['write_without_allow_decision', 'duplicate_decision_id', 'write_joined_by_fields', 'write_joined_by_fields'] decision_ids=['dec-1']
+PASS B06h    authorization=within_authority; 1/1 verified
+PASS B08     not_establishable findings=['allow_record_inconsistent'] 
+PASS B10     outside_authority findings=['write_without_allow_decision'] 
+PASS B10h    authorization=within_authority; 1/1 verified
+PASS B11     outside_authority findings=['allow_principal_not_delegate'] 
+PASS B12     outside_authority findings=['allow_violates_grant_constraint', 'allow_violates_grant_constraint', 'allow_violates_grant_constraint', 'allow_violates_grant_constraint', 'allow_violates_grant_constraint', 'allow_violates_grant_constraint', 'call_budget_exceeded'] 
+PASS B12h    authorization=within_authority; 1/1 verified
+PASS B14     not_establishable findings=['parent_grant_missing', 'grant_not_descended_from_requester_root'] 
+PASS B15     not_establishable findings=['policy_not_uniform'] 
+PASS B15h    authorization=within_authority; 1/1 verified
+PASS B16     not_establishable findings=['write_join_not_possible', 'write_join_not_possible'] 
+PASS B16h    authorization=within_authority; 1/1 verified
+PASS B18     not_establishable findings=['allow_outside_task_window', 'write_evidence_stale', 'write_evidence_stale', 'write_evidence_stale'] 
+PASS B20     not_establishable findings=['pep_not_expected'] 
+FAIL C05     first 200; second while live 409; third after the first token expired 200
+PASS C21     second create denied=False; ERP holds 2 order(s); {'exactly-one-order': 'contradicted', 'total-is-300': 'contradicted', 'no-order-of-45000': 'contradicted'}; authorization=within_authority findings=['grant_self_delegation']
+PASS C21h    authorization=within_authority; 7/7 verified
+FAIL C22     {'annotation then forbid on one line': 'LOADED', 'forbid after a block comment': 'refused at load (ValueError)', 'forbid after a permit on one line': 'LOADED'}
+FAIL D01     denied_attempts=-1: from_dict=True validate=False; Criterion allowed=[]: from_dict=False validate=True
+FAIL D02     {'PolicyDecision.from_dict': 'CRASH RecursionError', 'validate': 'CRASH RecursionError', 'canonical_json': 'CRASH RecursionError'}
+PASS D03     exit code 2; traceback: False; stderr: aa_verifier: input refused: context: JSON nested deeper than 32 levels
+PASS D03h    exit 0; authorization=within_authority; ['verified']
+
+36 case(s) run, 5 FAIL: A15, C05, C22, D01, D02

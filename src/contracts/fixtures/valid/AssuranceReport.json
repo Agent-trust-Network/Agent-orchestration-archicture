@@ -1,0 +1,67 @@
+{
+  "report_id": "rep-0001",
+  "task_id": "task-0001",
+  "generated_at": "2026-11-16T10:00:07Z",
+  "authorization": {
+    "conclusion": "within_authority",
+    "scope": "enforcement point erp-mcp only",
+    "decision_ids": [
+      "dec-0001"
+    ],
+    "denied_attempts": 0,
+    "findings": []
+  },
+  "protocol": {
+    "conclusion": "conformant",
+    "checks": [
+      {
+        "check": "a2a.task.terminal_state",
+        "result": "pass"
+      },
+      {
+        "check": "mcp.version.negotiated",
+        "result": "not_checked",
+        "detail": "not observed in M1"
+      }
+    ]
+  },
+  "outcome": {
+    "results": [
+      {
+        "criterion_id": "c3",
+        "status": "verified",
+        "reason_code": "count.match",
+        "scope": "purchase_orders bound to grant-0001 in erp-audit as of 2026-11-16T10:00:06Z",
+        "evidence_ids": [
+          "ev-0001"
+        ],
+        "observed": 1
+      },
+      {
+        "criterion_id": "c4",
+        "status": "not_establishable",
+        "reason_code": "retrieval.incomplete",
+        "scope": "erp-audit read did not complete",
+        "evidence_ids": [],
+        "observed": null
+      },
+      {
+        "criterion_id": "c1",
+        "status": "contradicted",
+        "reason_code": "record.missing",
+        "scope": "purchase_orders bound to grant-0001",
+        "evidence_ids": [
+          "ev-0001"
+        ]
+      }
+    ]
+  },
+  "claim": {
+    "claimed_state": "completed",
+    "claim_consistent_with_outcome": "inconsistent"
+  },
+  "limits": [
+    "Does not establish that the purchase order is commercially correct.",
+    "Covers only actions through enforcement point erp-mcp."
+  ]
+}

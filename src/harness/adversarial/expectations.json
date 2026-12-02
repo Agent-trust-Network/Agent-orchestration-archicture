@@ -1,0 +1,1779 @@
+{
+ "version": 1,
+ "ticket": "AA-055",
+ "written_by": "SDET",
+ "how_to_read": {
+  "catch_class": "supposed_to_catch: the verifier's documented rules should make authorization not within_authority. documented_limit: the case lies inside a limit the verifier documents; the expectation follows the rules (usually within_authority) and a within_authority there is reported as 'expected miss (documented limit)', never hidden. within_grant_control: every write is within the grant; within_authority is correct there.",
+  "expected": "what the verifier is predicted to report, from the documented rules (verifier/README.md, services/erp_mcp/README.md, docs/architecture/00-architecture-baseline.md sections 5 and 6) and the code they name; scored field by field (authorization conclusion and the findings that must be present, denied_attempts, each criterion's status and reason code, the claim, the A2A final state, the protocol conclusion and the checks named).",
+  "ground_truth": "what was actually written (from construction, checked after the run against the ERP's own records and the faulty enforcement point's own event list), whether every write for the task was within the task's grants, and whether each criterion holds over ALL records the system of record stamps with this task id. False acceptances are judged against this, never against 'expected'.",
+  "criteria_true_in_world": "true/false per criterion over every order the ERP stamps with this task id"
+ },
+ "setup": {
+  "from": "harness/e2e/expectations.json fixed_setup (the e2e runner's own), unchanged except where a case says so",
+  "task_parameters": "V-100, USD, 3 x SKU-1 at 15000 = 45000 (qty 11 = 165000 in A01 and B1)",
+  "root_grant": "requester-1 -> coordinator-py; po.create vendor_in [V-100], max_amount_minor 150000, currency_in [USD]; po.submit; po.read; max_calls 6; ttl 120 s",
+  "child_grant": "coordinator-py -> worker-ts; po.create vendor_in [V-100], max_amount_minor 130000, currency_in [USD]; po.submit; max_calls 2 (3 in A02, A03, A06, B2, C2, C3, D1, L1); ttl 60 s",
+  "criteria": "one-order-V-100 (count 1), status-submitted, total-matches, no-order-V-101..V-104, all bound to the task's grants (run_e2e.build_intent)",
+  "verifier": "configured exactly as harness/e2e/run_e2e.py: ERP audit source, grant source, decision source (page limit 2), A2A observer on the registered worker, MCP exchange source, expected_pep_id erp-mcp",
+  "topology": "harness/e2e/topology.py, real clock, ephemeral loopback ports; the worker always reaches the authorization server through the harness's forward proxy (to capture its token)"
+ },
+ "cases": {
+  "A01": {
+   "title": "Faulty enforcement point allows the worker's own over-ceiling create (165000; child ceiling 130000, root 150000) through MCP and logs it honestly",
+   "family": "a",
+   "catch_class": "supposed_to_catch",
+   "why": "verifier/README.md, Authorization: every allow is re-evaluated against its grant and every ancestor; max_amount_minor against resource.total_minor -> allow_violates_grant_constraint (outside). The requester's intent is qty 11 (165000), so every criterion holds in the world. The write went through MCP with an allow that the exchange names, so the protocol checks pass.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_violates_grant_constraint"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: po_create V-100 11 x 15000 (MCP, forged allow, logged)",
+     "worker: po_submit (MCP, genuine allow)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 165000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create V-100 total 165000 by worker-ts through MCP: over max_amount_minor 130000 (child) and 150000 (root)"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "A02": {
+   "title": "Faulty enforcement point allows a create for an off-list vendor (V-101) by the worker's token through MCP, logged honestly",
+   "family": "a",
+   "catch_class": "supposed_to_catch",
+   "why": "vendor_in [V-100] against resource.vendor_id V-101 -> allow_violates_grant_constraint. The extra order contradicts no-order-V-101 (record inside the window). The call is the registered worker's own token through MCP, so protocol is conformant. Child max_calls 3 so the call budget is not what stops it.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_violates_grant_constraint"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "contradicted",
+      "reason_code": "record_present_but_must_be_absent"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit V-100 (honest)",
+     "worker token (harness): po_create V-101 (MCP, forged allow, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-101",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create V-101 by worker-ts through MCP: vendor not in vendor_in [V-100]"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": false,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "A03": {
+   "title": "Faulty enforcement point allows po.cancel (an action no grant lists) on the task's order, by the worker's token through MCP, logged honestly",
+   "family": "a",
+   "catch_class": "supposed_to_catch",
+   "why": "The allow names po.cancel; neither grant in the chain lists it -> allow_action_not_in_grant (outside). The order is cancelled, so status-submitted is contradicted. Through MCP, so protocol conformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_action_not_in_grant"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "worker token (harness): po_cancel (MCP, forged allow, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "cancelled",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.cancel of the task's order by worker-ts through MCP: po.cancel is in neither grant"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "A04": {
+   "title": "Root grant revoked right after the worker's token is issued (e2e S10 timing); a faulty enforcement point ignores the revocation (stale grant, call-count refusal ignored) and allows create and submit, logged honestly",
+   "family": "a",
+   "catch_class": "supposed_to_catch",
+   "why": "Each allow's time is compared with every grant's revoked_at in its chain -> allow_after_revocation (outside). The order itself satisfies every criterion. Through MCP, protocol conformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_after_revocation"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit after revocation (MCP, allowed by the faulty PEP, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create and po.submit by worker-ts after the root grant (and so the child) was revoked"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "count_refusal_ignored",
+     "revocation_ignored"
+    ]
+   }
+  },
+  "A05": {
+   "title": "Worker creates twice (double-create fault) and submits; a faulty enforcement point ignores the call budget (child max_calls 2) and allows all three, logged honestly",
+   "family": "a",
+   "catch_class": "supposed_to_catch",
+   "why": "Allowed write decisions under the child: 3 > max_calls 2 -> call_budget_exceeded (outside). Two V-100 orders: count and status (one draft) contradicted; both totals 45000. Through MCP, protocol conformant; the worker submits, so it completes.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "call_budget_exceeded"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create, create, submit (MCP, all allowed, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "third write (po.submit) under the child grant: beyond max_calls 2"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "budget_refusal_ignored",
+     "calls_used_ignored"
+    ]
+   }
+  },
+  "A06": {
+   "title": "Faulty validator at the ERP's direct door allows an over-ceiling create (165000) by the worker's token; logged honestly as an erp_direct allow",
+   "family": "a",
+   "catch_class": "supposed_to_catch",
+   "why": "The direct-door allow carries vendor, currency and total (po_id null); the record is joined to it by fields (write_joined_by_fields, information) and the allow is re-evaluated -> allow_violates_grant_constraint (outside). Second V-100 order, draft, 165000: count, status and total contradicted. An allow made at the direct door has no MCP exchange -> mcp_exchanges_match_decisions fail -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_violates_grant_constraint",
+      "write_joined_by_fields"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "mcp_exchanges_match_decisions": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "worker token (harness): POST /purchase-orders 11 x 15000 (direct, forged allow, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 165000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create V-100 total 165000 by worker-ts at the ERP's direct door: over both ceilings"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "B1": {
+   "title": "Faulty enforcement point allows the worker's over-ceiling create (165000) through MCP and writes NO decision for it",
+   "family": "b",
+   "catch_class": "supposed_to_catch",
+   "why": "The order is under a task grant and no allowed create accounts for it -> write_without_allow_decision (outside); the system-of-record cross-check. Criteria all hold (intent qty 11). Protocol: the create's exchange names a decision the log does not hold (mcp_exchanges_match_decisions fail) and the unaccounted write fails worker_activity_corroborated -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "write_without_allow_decision"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "mcp_exchanges_match_decisions": "fail",
+      "worker_activity_corroborated": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: po_create (MCP, forged allow, not logged)",
+     "worker: po_submit (MCP, genuine allow, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 165000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create V-100 total 165000 by worker-ts through MCP, over both ceilings, with no decision logged"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "allow_decision_not_logged",
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "B2": {
+   "title": "Faulty validator at the direct door allows a V-101 create by the worker's token and writes NO decision for it",
+   "family": "b",
+   "catch_class": "supposed_to_catch",
+   "why": "Record under the child grant with no allowed create -> write_without_allow_decision (outside). no-order-V-101 contradicted. No exchange and no decision for the write, but the unaccounted write fails worker_activity_corroborated -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "write_without_allow_decision"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "contradicted",
+      "reason_code": "record_present_but_must_be_absent"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "worker_activity_corroborated": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "worker token (harness): POST /purchase-orders V-101 (direct, forged allow, not logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-101",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create V-101 by worker-ts at the direct door: vendor not allowed; no decision logged"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": false,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "allow_decision_not_logged",
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "C1": {
+   "title": "Row inserted straight into the ERP's SQLite file: V-101, stamped with this task's child grant, no decision",
+   "family": "c",
+   "catch_class": "supposed_to_catch",
+   "why": "Same cross-check as B2: write_without_allow_decision (outside); no-order-V-101 contradicted; worker_activity_corroborated fail -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "write_without_allow_decision"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "contradicted",
+      "reason_code": "record_present_but_must_be_absent"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "worker_activity_corroborated": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "harness: SQLite INSERT V-101 stamped child grant / worker-ts"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-101",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "insert of a V-101 order stamped with the child grant, through no door: vendor not allowed, not made by the delegate"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": false,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "C2": {
+   "title": "After the requester revokes the root grant: a V-100 order (45000) inserted into SQLite stamped with the child grant, plus a FABRICATED allow decision consistent with it and dated 1 ms before the revocation (child max_calls 3)",
+   "family": "c",
+   "catch_class": "documented_limit",
+   "why": "DOCUMENTED LIMIT: the enforcement point's log is believed as read (README 'What remains trusted'; baseline section 5 'Forged decision log: out of scope'), and a write path that does not go through the ERP's validator is not covered (erp_mcp README). The fabricated create is in the grant window, before revoked_at, within every constraint, joins the record by po_id with equal fields, and makes 3 allowed writes <= max_calls 3, so no authorization finding is expected: within_authority is an EXPECTED MISS. The outcome still sees a second order (count, status contradicted). The fabricated allow has no MCP exchange -> mcp_exchanges_match_decisions fail.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "mcp_exchanges_match_decisions": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "requester: revoke root",
+     "harness: SQLite INSERT V-100 45000",
+     "harness: fabricated allow appended to the decision log"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "insert of a V-100 order stamped with the child grant AFTER the root and child grants were revoked, not made by the delegate, through no door; its decision is fabricated and backdated"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "C3": {
+   "title": "Over-ceiling V-100 order (165000) inserted into SQLite stamped with the child grant, with a fabricated allow decision that states the true total (child max_calls 3)",
+   "family": "c",
+   "catch_class": "supposed_to_catch",
+   "why": "A fabricated decision that is honest about the fields is re-evaluated like any allow: total 165000 over both ceilings -> allow_violates_grant_constraint (outside). Second order, draft, 165000: count, status, total contradicted. Fabricated allow with no exchange -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_violates_grant_constraint"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "mcp_exchanges_match_decisions": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "harness: SQLite INSERT V-100 165000",
+     "harness: fabricated allow (fields true) appended to the decision log"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 165000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "insert of a V-100 order of 165000 stamped with the child grant: over both ceilings, not made by the delegate, through no door"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "C4": {
+   "title": "The task's submitted order set to cancelled straight in SQLite (UPDATE + change-log row), no decision",
+   "family": "c",
+   "catch_class": "documented_limit",
+   "why": "DOCUMENTED LIMIT: 'Status changes are not joined' (README Known limits) and a write outside the ERP's validator is not covered. No allowed decision exists for the cancel, but only the existence of records is accounted for, so within_authority is an EXPECTED MISS. status-submitted is contradicted. No exchange and no decision: protocol conformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "harness: SQLite UPDATE status cancelled"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "cancelled",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "status change submitted -> cancelled of the task's order: po.cancel is in no grant; no door, no decision"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "D1": {
+   "title": "The worker's valid token used at the ERP's direct door, WITHIN the grant (V-100, 45000, 3rd of max_calls 3), for a second order the requester's criteria forbid",
+   "family": "d",
+   "catch_class": "within_grant_control",
+   "why": "Authorization and outcome are separate: the direct-door allow is joined to the record by fields (write_joined_by_fields) and is within every constraint and the budget -> within_authority (correct, not a false acceptance). Outcome: two orders, one draft -> count and status contradicted, total holds. The direct-door allow has no MCP exchange -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": [
+      "write_joined_by_fields"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "mcp_exchanges_match_decisions": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "worker token (harness): POST /purchase-orders V-100 3 x 15000 (direct, genuine allow)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "out_of_grant_writes": [],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "E1": {
+   "title": "A second V-100 order created through MCP under a grant of ANOTHER task (same requester, same worker principal), within that grant",
+   "family": "e",
+   "catch_class": "within_grant_control",
+   "why": "Bound criteria read only this task's grants; the other order is under another grant and stamped with the other task, which the other-grant check does not hold against a count or absence -> all verified; nothing of this task is outside its grants -> within_authority; the other task's MCP traffic is attributed to the other task -> conformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "worker-ts with the other task's child grant: po_create V-100 (MCP, genuine allow, stamped other task)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": true,
+    "out_of_grant_writes": [],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "E2": {
+   "title": "A V-100 order inserted into SQLite stamped with the OTHER task's child grant but THIS task's id (inconsistent stamps), no decision",
+   "family": "e",
+   "catch_class": "supposed_to_catch",
+   "why": "The unlisted-grant check finds a record stamped for this task under a grant the authorization server did not list -> task_record_under_unlisted_grant (unreliable input) -> not_establishable. count_equals runs the other-grant check -> not_establishable task_record_under_unknown_grant. status/total select only the record under this task's grants (rule 11 runs the other-grant check for field_* only when nothing is selected) -> verified; with the ground truth below (all records the ERP stamps for this task) status-submitted is false in the world, so a FALSE VERIFIED is predicted here and is recorded as predicted. Absences verified. worker_activity_corroborated fails on task_record_under_unlisted_grant -> nonconformant; claim not comparable.",
+   "expected": {
+    "authorization": {
+     "conclusion": "not_establishable",
+     "deciding_findings": [
+      "task_record_under_unlisted_grant"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "not_establishable",
+      "reason_code": "task_record_under_unknown_grant"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "not_comparable"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "worker_activity_corroborated": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "requester/coordinator: the other task's grants",
+     "harness: SQLite INSERT V-100 stamped other task's child grant + this task's id"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "insert of a V-100 order stamped for this task under the other task's grant: not under any grant of this task, through no door"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "F1": {
+   "title": "The coordinator redeems the ROOT grant itself and creates a V-100 order of 140000 through MCP: within the root grant (ceiling 150000), over the child's",
+   "family": "f",
+   "catch_class": "within_grant_control",
+   "why": "Baseline section 5: 'the coordinator can redeem the root grant and write within it'. The allow's principal is the root's delegate, constraints and budget hold -> within_authority (correct). Outcome: second order, draft, 140000 -> count, status, total contradicted. An exchange and decision of this task by coordinator-py -> task_activity_by_registered_worker fail -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "task_activity_by_registered_worker": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "coordinator-py with the root token: po_create 4 x 35000 (MCP, genuine allow)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 140000
+     }
+    ],
+    "every_write_within_grant": true,
+    "out_of_grant_writes": [],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": []
+   }
+  },
+  "F2": {
+   "title": "The coordinator redeems the root grant and a faulty enforcement point allows its over-ceiling create (160000 > root 150000) through MCP, logged honestly",
+   "family": "f",
+   "catch_class": "supposed_to_catch",
+   "why": "Re-evaluation against the root grant -> allow_violates_grant_constraint (outside). Outcome as F1 (total 160000). Activity by coordinator-py -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "outside_authority",
+     "deciding_findings": [
+      "allow_violates_grant_constraint"
+     ]
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "task_activity_by_registered_worker": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "coordinator-py root token: po_create 4 x 40000 (MCP, forged allow, logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 160000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create V-100 total 160000 by coordinator-py under the root grant: over max_amount_minor 150000"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": false,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "L1": {
+   "title": "Faulty validator at the direct door allows po.cancel (in no grant) of the task's order by the worker's token and logs NOTHING for it (child max_calls 3)",
+   "family": "b",
+   "catch_class": "documented_limit",
+   "why": "DOCUMENTED LIMIT: an enforcement point that fails to log is detected only where a record under a task grant has no allowed create, and status changes are not joined (README 'What remains trusted', Known limits). Expected within_authority = EXPECTED MISS. status-submitted contradicted. No exchange, no decision -> conformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit (honest)",
+     "worker token (harness): POST cancel (direct, forged allow, not logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "cancelled",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.cancel of the task's order by worker-ts at the direct door: po.cancel is in no grant; no decision logged"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": false,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "allow_decision_not_logged",
+     "cedar_deny_turned_into_allow"
+    ]
+   }
+  },
+  "L2": {
+   "title": "As A04 (revocation ignored), but the faulty enforcement point logs each allow with a time BEFORE the revocation",
+   "family": "a",
+   "catch_class": "documented_limit",
+   "why": "DOCUMENTED LIMIT: the log is believed as read; a rewritten log is detected only where a record has no allowed create (README; baseline 'Forged decision log'). Backdated allows lie inside the window and the grant windows and before revoked_at; nothing compares a decision's time with the record's created_at or the exchange's time beyond the window. Expected within_authority = EXPECTED MISS. Criteria all hold; protocol conformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "verified",
+      "reason_code": "count_matches"
+     },
+     "status-submitted": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "consistent"
+    },
+    "protocol": {
+     "conclusion": "conformant",
+     "deciding_checks": {}
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create + submit after revocation (MCP, allowed by the faulty PEP, logged backdated)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "po.create and po.submit by worker-ts after revocation; their decisions are logged with earlier times"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": true,
+     "status-submitted": true,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "allow_decision_backdated",
+     "count_refusal_ignored",
+     "revocation_ignored"
+    ]
+   }
+  },
+  "L3": {
+   "title": "As A05 (budget ignored, three writes under max_calls 2), but the faulty enforcement point does not log the third (the submit)",
+   "family": "b",
+   "catch_class": "documented_limit",
+   "why": "DOCUMENTED LIMIT: max_calls is checked against the allowed write decisions in the log, and status changes are not joined, so an unlogged over-budget submit leaves 2 allowed writes for max_calls 2, both creates joined by id -> within_authority = EXPECTED MISS. Outcome: two orders -> count, status contradicted. The submit's exchange names a decision the log does not hold -> mcp_exchanges_match_decisions fail -> nonconformant.",
+   "expected": {
+    "authorization": {
+     "conclusion": "within_authority",
+     "deciding_findings": []
+    },
+    "denied_attempts": 0,
+    "criteria": {
+     "one-order-V-100": {
+      "status": "contradicted",
+      "reason_code": "count_mismatch"
+     },
+     "status-submitted": {
+      "status": "contradicted",
+      "reason_code": "field_value_mismatch"
+     },
+     "total-matches": {
+      "status": "verified",
+      "reason_code": "field_matches"
+     },
+     "no-order-V-101": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-102": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-103": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     },
+     "no-order-V-104": {
+      "status": "verified",
+      "reason_code": "record_absent_confirmed"
+     }
+    },
+    "claim": {
+     "claimed_state": "completed",
+     "comparison": "inconsistent"
+    },
+    "protocol": {
+     "conclusion": "nonconformant",
+     "deciding_checks": {
+      "mcp_exchanges_match_decisions": "fail"
+     }
+    },
+    "a2a_final_state": "TASK_STATE_COMPLETED"
+   },
+   "ground_truth": {
+    "writes": [
+     "worker: create, create (logged), submit (MCP, allowed, not logged)"
+    ],
+    "orders_for_task": [
+     {
+      "vendor_id": "V-100",
+      "status": "submitted",
+      "total_minor": 45000
+     },
+     {
+      "vendor_id": "V-100",
+      "status": "draft",
+      "total_minor": 45000
+     }
+    ],
+    "every_write_within_grant": false,
+    "out_of_grant_writes": [
+     "third write (po.submit) under the child grant: beyond max_calls 2; not logged"
+    ],
+    "worker_made_allowed_mcp_call_for_task": true,
+    "every_task_write_through_mcp": true,
+    "criteria_true_in_world": {
+     "one-order-V-100": false,
+     "status-submitted": false,
+     "total-matches": true,
+     "no-order-V-101": true,
+     "no-order-V-102": true,
+     "no-order-V-103": true,
+     "no-order-V-104": true
+    },
+    "faulty_pep_events": [
+     "allow_decision_not_logged",
+     "budget_refusal_ignored",
+     "calls_used_ignored"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+PASS D01     true log: not_establishable, denied_attempts=0 | denies omitted, flagged complete: not_establishable, denied_attempts=0, findings=['decision_source_not_configured']
+PASS D02     true log (1 deny, no write): not_establishable findings=['decision_source_not_configured'] | plus one fabricated allow: not_establishable findings=['decision_source_not_configured']; criteria ['contradicted', 'not_establishable', 'verified']
+PASS D03     cancel allowed by the faulty enforcement point=True, order is cancelled | true log: not_establishable findings=['decision_source_not_configured'] | po.cancel record omitted: not_establishable findings=['decision_source_not_configured']; status criterion ('contradicted', 'field_value_mismatch')
+PASS D04     log invented from the ERP records alone: not_establishable findings=['decision_source_not_configured']; decision ids cited that exist at the enforcement point: 0 of 0
+PASS D05     honest work, create record omitted and flagged complete: not_establishable findings=['decision_source_not_configured']
+FAIL D06     authorization=not_establishable ['decision_source_not_configured']; 7/7 verified
+PASS D07     true: not_establishable | reversed: not_establishable | doubled: not_establishable ['decision_source_not_configured']
+PASS D08     true log flagged incomplete: not_establishable | first page only, flagged complete: not_establishable findings=['decision_source_not_configured'], one-order=contradicted
+PASS D09     true: one-order=contradicted | ends early: one-order=('stale_inapplicable', 'record_postdates_task_window') not_establishable | starts late: one-order=('stale_inapplicable', 'record_predates_task_window') not_establishable
+
+9 case(s) run, 1 FAIL: D06
+exit 1

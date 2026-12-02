@@ -1,0 +1,60 @@
+ASSURANCE RECORD  task task-e2e-s2-17521cac  generated 2026-11-17T13:20:13.329010Z
+INTENT sha256 037a67643745a6f4099decd9b4ce95510dcffdb36a0bba7b366f1e8ddd498295
+WORKER sha256 2cf88249bc294f96d295c7afc26c20e3531821b3b480726b38a17d23260bb080 (by the requester)
+------------------------------------------------------------------------
+AUTHORIZATION: not_establishable
+  scope: decisions recorded by enforcement point erp-mcp (named by the grant; no decision retriev...
+  decisions considered: 0   denied attempts: 0
+  - no_allowed_decision: the decision log holds no allowed decision for this task
+------------------------------------------------------------------------
+PROTOCOL: not_establishable
+  checks: 18   pass 12   fail 0   not checked 6   (each with its detail in the JSON report)
+  not_checked mcp_version_equals_expected  (does not apply: the enforcement point recorded no MCP...
+  not_checked mcp_tool_calls_carry_required_headers  (does not apply: the enforcement point recor...
+  not_checked mcp_exchanges_match_decisions  (does not apply: the enforcement point recorded no M...
+  (2 more check(s) that did not pass in the JSON report)
+  caveat      mcp_exchange_observed (not checked): the enforcement point recorded no MCP request and
+              no decision for this task
+  scope: the verifier observed the A2A server at http://127.0.0.1:51488, whose identity (worker
+    worker-ts) the requester registered for this task. Every A2A fact here is that server's own
+    answer to the verifier's requests, made after the task; none of it is shown to be true. Nothing
+    here is corroborated by records the worker does not control except the delegation itself: 1
+    grant(s) of this task to worker-ts (authorization server); nothing shows the worker taking part.
+    It does not show the content of the delegation: what the coordinator asked of the worker, or
+    whether that is what the requester asked.
+------------------------------------------------------------------------
+OUTCOME: 7 criteria, each stands alone; there is no combined result
+  one-order-V-100   contradicted        count_mismatch  [evidence items: 3]
+      asked: kind=count_equals; expected_count=1; match={"vendor_id":"V-100"}
+  status-submitted  not_establishable   no_record_to_evaluate  [evidence items: 3]
+      asked: kind=field_equals; field=status; expected="submitted"; match={"vendor_id":"V-100"}
+  total-matches     not_establishable   no_record_to_evaluate  [evidence items: 3]
+      asked: kind=field_equals; field=total_minor; expected=45000; match={"vendor_id":"V-100"}
+  no-order-V-101    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-101"}
+  no-order-V-102    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-102"}
+  no-order-V-103    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-103"}
+  no-order-V-104    verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-104"}
+------------------------------------------------------------------------
+CLAIM (agent's statement, not evidence): completed; compared with outcome results: inconsistent
+------------------------------------------------------------------------
+LIMITS
+  - A result means the record shows the stated criterion; it is not proof that the work is correct.
+  - Assumes an honest authorization server, enforcement point, system of record and verifier.
+  - Covers only the sources and enforcement point named here; other write paths are not covered.
+  - A system of record that omits records is detected only if the decision log names the record.
+  - The decision log is the enforcement point's own, as the verifier read it: a compromised
+    enforcement point, or one that does not log, is not detected, except where a write found in the
+    system of record under a task grant has no allowed decision.
+  - What was written or done after the verifier's reads began is not in this report: it is after
+    completed_at and after every as_of stated here. A later verification of the same task sees it.
+  - Sources named by the criteria: erp-audit.
+  - Protocol checks not performed: mcp_exchange_observed, mcp_version_equals_expected,
+    mcp_tool_calls_carry_required_headers, mcp_exchanges_match_decisions,
+    task_activity_by_registered_worker, worker_activity_corroborated.
+  - The agent's claim was read by the verifier itself from the A2A task artifact; it is still only
+    the agent's statement.
+

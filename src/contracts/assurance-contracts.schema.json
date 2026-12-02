@@ -1,0 +1,650 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-assurance.local/contracts/v0.1",
+  "title": "Agent Assurance contracts v0.1",
+  "description": "Shared typed records. Changing this file needs the Engineering Lead (backlog/README.md). Timestamps are RFC 3339 UTC. Ids are opaque strings minted by the party named in each description. Money is integer minor units; fractional numbers are not used in match or expected values.",
+  "$defs": {
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "RFC 3339, UTC only: must end in Z or +00:00. Enforced by aa_contracts; a generic validator will not catch other offsets."
+    },
+    "Principal": {
+      "type": "object",
+      "required": [
+        "principal_id",
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "principal_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "agent",
+            "service"
+          ]
+        },
+        "issuer": {
+          "type": "string",
+          "description": "Who vouches for this identity (authorization server id)."
+        }
+      }
+    },
+    "Selector": {
+      "type": "object",
+      "description": "Which records a criterion looks at. Exact-match only; no patterns, no free text.",
+      "required": [
+        "collection"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "collection": {
+          "type": "string",
+          "description": "e.g. purchase_orders"
+        },
+        "match": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "bound_to_grant": {
+          "type": "boolean",
+          "default": true,
+          "description": "If true, only records stamped by the enforcement point with this task's grant are considered."
+        }
+      }
+    },
+    "Criterion": {
+      "type": "object",
+      "description": "One typed acceptance criterion. No prose is ever evaluated.",
+      "required": [
+        "criterion_id",
+        "kind",
+        "source_id",
+        "selector"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "record_exists",
+            "record_absent",
+            "count_equals",
+            "field_equals",
+            "field_in_range",
+            "field_in_set"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "description": "Which registered evidence source answers this."
+        },
+        "selector": {
+          "$ref": "#/$defs/Selector"
+        },
+        "field": {
+          "type": "string"
+        },
+        "expected": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "expected_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ]
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "Human label only. Never evaluated."
+        }
+      }
+    },
+    "TaskIntent": {
+      "type": "object",
+      "description": "Minted by the requester and registered with the verifier directly, not via any agent.",
+      "required": [
+        "task_id",
+        "requester",
+        "created_at",
+        "acceptance_criteria"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "requester": {
+          "$ref": "#/$defs/Principal"
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "deadline": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Human label only. Never evaluated."
+        },
+        "parameters": {
+          "type": "object",
+          "description": "Typed task inputs, e.g. vendor_id, amount."
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/Criterion"
+          }
+        }
+      }
+    },
+    "PermittedAction": {
+      "type": "object",
+      "required": [
+        "action",
+        "resource_type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "e.g. po.create"
+        },
+        "resource_type": {
+          "type": "string"
+        },
+        "constraints": {
+          "type": "object",
+          "description": "e.g. {\"vendor_in\": [\"V-100\"], \"max_amount\": 500}"
+        }
+      }
+    },
+    "DelegationGrant": {
+      "type": "object",
+      "description": "Minted by the authorization server. A child grant may only narrow its parent.",
+      "required": [
+        "grant_id",
+        "task_id",
+        "delegator",
+        "delegate",
+        "permitted_actions",
+        "not_before",
+        "expires_at",
+        "audience"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "grant_id": {
+          "type": "string"
+        },
+        "parent_grant_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "delegator": {
+          "$ref": "#/$defs/Principal"
+        },
+        "delegate": {
+          "$ref": "#/$defs/Principal"
+        },
+        "audience": {
+          "type": "string",
+          "description": "The enforcement point this grant is for."
+        },
+        "permitted_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PermittedAction"
+          }
+        },
+        "max_calls": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requires_approval": {
+          "type": "boolean",
+          "default": false
+        },
+        "not_before": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "revoked_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "PolicyDecision": {
+      "type": "object",
+      "description": "Written by the enforcement point for every attempted action, allowed or denied.",
+      "required": [
+        "decision_id",
+        "at",
+        "pep_id",
+        "pdp",
+        "principal",
+        "action",
+        "resource",
+        "decision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision_id": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "pep_id": {
+          "type": "string"
+        },
+        "pdp": {
+          "type": "string",
+          "description": "Engine and version, e.g. cedar 4.x"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "description": "Lowercase hex sha256 of the policy text in force at decision time."
+        },
+        "principal": {
+          "$ref": "#/$defs/Principal"
+        },
+        "grant_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "object"
+        },
+        "context": {
+          "type": "object"
+        },
+        "decision": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stage": {
+          "enum": [
+            "token_validation",
+            "grant_check",
+            "policy"
+          ],
+          "description": "Where a denial happened."
+        }
+      }
+    },
+    "ExecutionObservation": {
+      "type": "object",
+      "description": "Something seen about the run. Never evidence of outcome.",
+      "required": [
+        "observation_id",
+        "task_id",
+        "at",
+        "kind",
+        "source_class",
+        "data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "observation_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "kind": {
+          "enum": [
+            "a2a_task_state",
+            "a2a_agent_card",
+            "mcp_exchange",
+            "agent_claim",
+            "human_intervention"
+          ]
+        },
+        "source_class": {
+          "enum": [
+            "self_reported",
+            "observed_by_verifier",
+            "enforcement_point"
+          ]
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    },
+    "EvidenceItem": {
+      "type": "object",
+      "description": "Records retrieved by the verifier itself from a registered source.",
+      "required": [
+        "evidence_id",
+        "task_id",
+        "source_id",
+        "source_class",
+        "retrieved_by",
+        "retrieved_at",
+        "retrieval",
+        "records",
+        "content_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "source_class": {
+          "enum": [
+            "system_of_record",
+            "enforcement_point",
+            "authorization_server"
+          ]
+        },
+        "retrieved_by": {
+          "$ref": "#/$defs/Principal"
+        },
+        "retrieved_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "retrieval": {
+          "type": "object",
+          "required": [
+            "method",
+            "query",
+            "complete"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "query": {
+              "type": "object"
+            },
+            "complete": {
+              "type": "boolean",
+              "description": "False if the read failed, was truncated, paginated without finishing, or returned an unexpected shape."
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "content_sha256": {
+          "type": "string",
+          "description": "Lowercase hex sha256 of aa_contracts.canonical_json(records)."
+        }
+      }
+    },
+    "CriterionResult": {
+      "type": "object",
+      "required": [
+        "criterion_id",
+        "status",
+        "reason_code",
+        "scope",
+        "evidence_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "criterion_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "verified",
+            "contradicted",
+            "stale_inapplicable",
+            "not_establishable"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "description": "What exactly was checked, against which source, as of when."
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "observed": {
+          "description": "The value or count actually seen."
+        }
+      }
+    },
+    "AssuranceReport": {
+      "type": "object",
+      "description": "Three separate conclusions. There is deliberately no overall field.",
+      "required": [
+        "report_id",
+        "task_id",
+        "generated_at",
+        "authorization",
+        "protocol",
+        "outcome",
+        "claim",
+        "limits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "report_id": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "authorization": {
+          "type": "object",
+          "required": [
+            "conclusion",
+            "scope",
+            "decision_ids"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "conclusion": {
+              "enum": [
+                "within_authority",
+                "outside_authority",
+                "not_establishable"
+              ]
+            },
+            "scope": {
+              "type": "string"
+            },
+            "decision_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "denied_attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "protocol": {
+          "type": "object",
+          "required": [
+            "conclusion",
+            "checks"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "conclusion": {
+              "enum": [
+                "conformant",
+                "nonconformant",
+                "not_establishable"
+              ]
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "check",
+                  "result"
+                ],
+                "properties": {
+                  "check": {
+                    "type": "string"
+                  },
+                  "result": {
+                    "enum": [
+                      "pass",
+                      "fail",
+                      "not_checked"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "required": [
+            "results"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "results": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CriterionResult"
+              }
+            }
+          }
+        },
+        "claim": {
+          "type": "object",
+          "description": "What the agent said, kept apart from what was established.",
+          "required": [
+            "claimed_state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "claimed_state": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "claim_consistent_with_outcome": {
+              "enum": [
+                "consistent",
+                "inconsistent",
+                "not_comparable"
+              ]
+            }
+          }
+        },
+        "limits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What this report cannot determine."
+        }
+      }
+    }
+  }
+}

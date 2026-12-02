@@ -1,0 +1,13 @@
+PASS B01    no token / wrong token / wrong scheme: HTTP [401, 401, 401, 401]
+PASS B02    coordinator token on GET /observer/tasks: HTTP 403 {'error': 'observer_only'}
+PASS B03    23 write / path / parser tricks with the observer token: answered other than a refusal: none; task still TASK_STATE_COMPLETED, A2A tasks for the task id still 1; statuses [200, 403]
+PASS B03b   double Content-Length: HTTP/1.1 400 Bad Request | chunked + Content-Length: HTTP/1.1 400 Bad Request | task still TASK_STATE_COMPLETED
+PASS B04    observer reads another assurance task's A2A task in full (HTTP 200): the delegation message and claim are visible (['grant-', 'V-100', 'SKU-1', '15000', 'aa.delegation.v1']); credentials in it: none. One static token, no per-task scope: stated in agents/README? see review
+PASS B05    enumeration without knowing a task id: leaked=none; statuses={'empty': 400, 'no query': 400, 'wildcard *': 200, 'wildcard %25': 200, 'array': 400, 'object': 400, 'two params': 400, 'repeated': 400, 'prefix': 200, 'null byte': 400, 'trailing slash': 200, 'case': 200, 'ListTasks rpc': 403}
+PASS B06    202 observer reads cause no call to the enforcement point (decisions 4 -> 4); 0.9 MB body HTTP 200, 1.2 MB body HTTP 403
+PASS B07    tokens in the worker's log after all of the above: none (31 log lines)
+FAIL B08    honest task before: authorization=within_authority protocol=conformant criteria=all verified, claim completed/consistent | after ONE extra delegation naming its task id and a grant that does not exist, sent with the coordinator token (HTTP 200): conformant, claim failed/inconsistent | after six: not_establishable (not_checked)
+PASS B09    eight delegations for task b sent with the observer token: authorization=within_authority protocol=conformant criteria=all verified
+FAIL B10    {"honest_task_found_within_retention": 1, "honest_task_found_3601_s_after_completion": 0, "tasks_created": 100000, "create_seconds_at": {"1000": 0.019, "10000": 1.369, "50000": 37.969, "100000": 158.66}, "create_100k_s": 158.66, "lookup_ms_at_100k": 5.8, "get_task_ms_at_100k": 8.3, "lookup_matches": 1, "victim_matches": 50000, "victim_lookup_ms": 10.6, "heap_mb": 127}
+
+11 case(s) run, 2 FAIL: B08, B10

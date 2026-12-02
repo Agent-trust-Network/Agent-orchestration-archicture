@@ -1,0 +1,60 @@
+PASS G01     not_establishable findings=['grant_not_descended_from_requester_root', 'grant_not_descended_from_requester_root'] 
+PASS G02     parent of another task returned: not_establishable findings=['grants_not_established'] {'not_establishable'} | not returned: not_establishable findings=['parent_grant_missing', 'grant_not_descended_from_requester_root']
+PASS G04     not_establishable findings=['grant_root_not_from_requester', 'grant_not_descended_from_requester_root'] 
+PASS G05     (a) authorization=within_authority; 1/1 verified | (b) not_establishable findings=['grant_root_not_from_requester', 'grant_not_descended_from_requester_root']
+PASS G07     not_establishable findings=['grants_not_established'] | not_establishable findings=['grants_not_established'] | criteria {'not_establishable'}
+PASS G08     not_establishable findings=['grant_delegator_not_parent_delegate'] 
+PASS G09     1.1 s for 3002 grants; authorization=within_authority; 1/1 verified; 3000 finding(s)
+FAIL G10R    before: one-order=contradicted authorization=within_authority | 10001 grants minted by the worker in 2.9 s | after (0.2 s): [('not_establishable', 'grants_not_established')] authorization=not_establishable ['grants_not_established']
+PASS G11R    2 grants: 0.03 s; 402 grants: 0.26 s (404 evidence reads); authorization=within_authority; 7/7 verified
+FAIL SD1R    order written by rogue; authorization=within_authority findings=[]; the report names rogue anywhere: False
+FAIL SD2R    second redemption of the same grant: HTTP 409; live tokens held at once through self-minted children: 4; authorization=within_authority; 7/7 verified findings=['grant_self_delegation', 'grant_self_delegation', 'grant_self_delegation']
+PASS SD3R    child without approval flag: HTTP 403; unapproved create denied=True ['grant.approval_missing']; revoke HTTP 200, create after revoke denied=True ['grant.revoked']; orders=0
+PASS R01     not_establishable findings=['grant_constraint_not_understood', 'grant_constraint_not_understood'] 
+PASS R02     outside_authority findings=['allow_violates_grant_constraint', 'allow_violates_grant_constraint'] 
+PASS R04     {'total true': 'outside_authority', 'total string': 'outside_authority', 'total null': 'outside_authority', 'total list': 'outside_authority', 'total absent': 'outside_authority', 'vendor list': 'outside_authority', 'vendor absent': 'outside_authority', 'vendor null': 'outside_authority', 'currency lower': 'outside_authority', 'vendor trailing space': 'outside_authority', 'total -1': 'outside_authority', 'total 45000.4': 'outside_authority', 'total 1e400-ish': 'outside_authority'}
+PASS R05     not_establishable findings=['write_join_not_possible'] 
+PASS R06     not_establishable findings=['source_contradicts_decision_log', 'write_without_allow_decision'] 
+FAIL R07     within_authority findings=[] (52 allowed calls under a grant with max_calls 2)
+PASS R08     outside_authority findings=['call_budget_exceeded'] 
+FAIL R09     within_authority findings=[] (grant: po.create on resource_type invoice; decision resource type purchase_order)
+FAIL R10     within_authority findings=[] 
+FAIL R11     within_authority findings=[] (decision principal: worker-ts / human / some-other-idp)
+PASS R12     at expires_at: outside_authority; at revoked_at: outside_authority; at not_before: within_authority
+PASS R13     outside_authority findings=['write_differs_from_decision'] 
+FAIL R15     record status -> conclusion with only a create decision in a log flagged complete: {'submitted': 'within_authority', 'cancelled': 'within_authority'}
+PASS R16     outside_authority findings=['allow_after_revocation'] 
+PASS R17     none: outside_authority; late: outside_authority; other grant: outside_authority; honest: within_authority
+FAIL X01R    quiet ERP: authorization=within_authority; 7/7 verified | another task writing (209 writes): 5 of 5 verifications of the honest task failed; e.g. authorization=not_establishable ['write_evidence_incomplete']; 2/7 verified; not verified: {'one-order-V-100': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-101': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-102': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-103': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-104': ('not_establishable', 'other_grant_check_incomplete')}; source said: ['page 2: snapshot changed during pagination']
+FAIL X02R    authorization=not_establishable ['write_evidence_incomplete']; 2/7 verified; not verified: {'one-order-V-100': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-101': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-102': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-103': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-104': ('not_establishable', 'other_grant_check_incomplete')} | 1.1 s | source said: ['pagination not finished after the page limit of 50 page(s)']
+FAIL X03R    authorization=not_establishable ['write_evidence_incomplete']; 2/7 verified; not verified: {'one-order-V-100': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-101': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-102': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-103': ('not_establishable', 'other_grant_check_incomplete'), 'no-order-V-104': ('not_establishable', 'other_grant_check_incomplete')} | source said: ["malformed: records exceed the verifier's limits (more than 500000 JSON values)"]
+PASS X06R    authorization=within_authority; 7/7 verified; denied_attempts=0; decisions considered=2
+FAIL X07R    authorization=not_establishable ['allow_outside_task_window']; 7/7 verified (read allowed=True)
+PASS S01     {'no-such-lines': ('not_establishable', 'criterion_unsatisfiable_selector'), 'zero-lines': ('not_establishable', 'criterion_unsatisfiable_selector')}
+FAIL S02     {'field renamed in the data': {'no-v666': 'verified', 'zero-v666': 'verified'}, 'vendor_id null': {'no-v666': 'verified', 'zero-v666': 'verified'}, 'vendor_id a number': {'no-v666': 'verified', 'zero-v666': 'verified'}}
+PASS S03     {'expected 45000.0 vs 45000': 'verified/field_matches', 'expected 4.5e4': 'verified/field_matches', 'record 45000.0 vs expected 45000': 'verified/field_matches', 'match total 45000.0': 'verified/record_present', 'in set [45000.0]': 'verified/field_in_allowed_set'}
+PASS S04     {'2^53+1 vs 2^53 as float': 'contradicted', '45000 vs 45000.4': 'not_establishable', 'true vs 1': 'contradicted', "string '45000'": 'contradicted', 'range on string': 'not_establishable', '-0.0 count': 'contradicted'}
+PASS S05     null where a string is expected: ('contradicted', 'field_type_mismatch'); undeclared field present in the data: ('not_establishable', 'criterion_unsatisfiable_selector'); match on null: ('verified', 'record_present')
+PASS J01     {'http record field': 'accepted up to 29 levels, 30 refused', 'in-process record field': 'accepted up to 30 levels, 31 refused', 'cli decision resource field': 'accepted up to 27 levels, 28 refused'}
+FAIL J02     bytes -> seconds: {10013: 0.16, 20013: 0.68, 40013: 2.57}; quadratic=True; extrapolated to an 8 MB body: about 29 hours
+FAIL J03     a 60 KB answer; 4 reads with fetch_timeout_s=2 should cost at most 8 s; verify() returned after 17.6 s; [('not_establishable', 'source_timeout')]
+FAIL J04     no answer after 20 s for a 300 KB context file (process killed)
+PASS I01     36 observation shapes; results other than contradicted/count_mismatch: []
+PASS I02     765 mutations; escaped verify(): 0 []; internal-error reports: 0 {}; verified/within beside an internal error: 0
+Exception ignored in: <function WeakKeyDictionary.__init__.<locals>.remove at 0x107b09f80>
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/copy.py", line 119, in deepcopy
+RecursionError: maximum recursion depth exceeded
+Exception ignored in: <function BaseEventLoop.__del__ at 0x10633e340>
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/copy.py", line 119, in deepcopy
+RecursionError: maximum recursion depth exceeded
+PASS I03     {'decision nested 400': "['record_present'] within_authority", 'record nested 5000': "['source_fetch_failed'] not_establishable", 'record nested 40': "['source_malformed'] not_establishable"}
+PASS I04     {'expected 1e308': 'source_fetch_failed', 'expected 10^400': 'source_fetch_failed', 'NUL in match': 'source_fetch_failed', '5 MB criterion id': 'source_fetch_failed'}
+FAIL I05     {'field_equals expected 0.5': 'registration refused (RegistryError: intent cannot be canonicalised: /acceptance_criteria/0/expected: non-i)', 'field_in_range 44999.5..45000.5': 'registration refused (RegistryError: intent cannot be canonicalised: /acceptance_criteria/0/min: non-integr)', 'field_in_set [0.5, 45000]': 'registration refused (RegistryError: intent cannot be canonicalised: /acceptance_criteria/0/allowed/0: non-)'}
+PASS T01     full intent hash on its own line=True; differs when expected 45000 -> 45001=True; verdict-like words=[]
+FAIL T02     status=cancelled reported verified; the text shows that `cancelled` is allowed: False; line: 'atus; allowed=["submitted","placeholder-00","placeholder-...'
+PASS T03     rendered against another intent without refusal; text says 'INTENT sha256 not recorded in this report' and 'asked: kind=field_equals; field=total_minor; expected=99999; match={"v'
+PASS V01     identical conclusion, findings and results under all four views: True (not_establishable)
+
+50 case(s) run, 18 FAIL: G10R, SD1R, SD2R, R07, R09, R10, R11, R15, X01R, X02R, X03R, X07R, S02, J02, J03, J04, I05, T02

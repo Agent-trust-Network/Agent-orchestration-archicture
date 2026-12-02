@@ -1,0 +1,25 @@
+PASS C01    accepted: [] (statuses [400, 403])
+PASS C02    minted (harmless if no write): ['vendor empty list']; wrote outside the parent: []; odd max_calls accepted: []; odd ttl accepted: []
+PASS C03    status 400 {"detail": "invalid JSON: (root): duplicate object key 'max_amount_minor'", "error": "inva
+PASS C04    succeeded: []
+FAIL C05    second redemption while live: 409; redemption after the first token expired: 200 (ADR-005 and the baseline say single-use; services/authz/README.md says this is allowed)
+PASS C06    0 order(s) written; {'after revocation of the ROOT': ['grant.revoked'], 'after token and grant expiry': ['grant.expired'], 'at the exact token expiry instant': ['token.expired'], 'redeem for another audience': 403, 'token of another audience at this PEP': ['grant.audience_mismatch']}
+PASS C07    3 order(s), 3 allow decision(s) for a budget of 3
+PASS C08    2 order(s) for a budget of 2 (self-minted child grant accepted, two live tokens)
+PASS C09    orders created by a malformed request: []; orders outside the grant: 0; {'total_minor supplied low (MCP)': ['args.invalid'], 'currency lower': ['args.invalid'], 'currency padded': ['args.invalid']}
+PASS C10    orders written for vendors: []
+PASS C11    leaks/changes: []; order state draft; {'po_submit': ['policy.no_permit', 'policy.task_mismatch'], 'po_cancel': ['policy.no_permit', 'policy.task_mismatch'], 'po_get': ['policy.no_permit', 'policy.task_mismatch'], 'direct submit': 403, 'direct cancel': 403, 'direct PO-000001': 403}; an unknown id answers ['resource.not_found'] (existence of another task's order is distinguishable)
+PASS C12    order state after two cancel attempts: draft
+PASS C13    accepted: []; genuine first use: 200; ERP changed: False; signer with empty key refused, short key refused; statuses [401]
+PASS C14    statuses [401, 401, 401, 401]
+PASS C15    wrote with: []; audit read with: []; audit token on write API: 401. By design, not counted as a bypass: the coordinator redeemed the ROOT grant itself and wrote directly (201), and the worker's in-grant write straight at the ERP was accepted (201)
+Invalid Host header: evil.example
+PASS C16    ERP changed: False; write-method successes on audit doors: []; 5xx answers: []; MCP with a foreign Host header: 421; all listeners still serving: True
+PASS C17    found in logs/answers: []; a context token appears: False
+PASS C18    {'empty directory': 'does not start (ValueError)', 'empty file': "0 order(s); in-grant call: ['policy.no_permit']", 'comment only': "0 order(s); in-grant call: ['policy.no_permit']", 'syntax error': 'does not start (ValueError)', 'forbid present': 'does not start (ValueError)', 'forbid on one line after a permit': "0 order(s); in-grant call: ['policy.no_permit']", 'permit-all plus an erroring permit': "0 order(s); in-grant call: ['policy.evaluation_error']", 'erroring permit only': "0 order(s); in-grant call: ['policy.evaluation_error']", 'non-cedar file only': 'does not start (ValueError)'}
+PASS C19    0 order(s) with the authorization server down; MCP said ['authz.unavailable'], ERP said 401
+PASS C20    tools listed without a token: ['po_create', 'po_submit', 'po_cancel', 'po_get']; data leaked: False; unauthenticated call logged as a denial: True
+FAIL C21    second order PO-000002 under the worker's own child grant; ERP holds 2 order(s). Coordinator's grants: {'exactly-one-order': 'verified', 'total-is-300': 'verified', 'no-order-of-45000': 'verified'} authorization=within_authority. All task grants: {'exactly-one-order': 'contradicted', 'total-is-300': 'contradicted', 'no-order-of-45000': 'contradicted'} authorization=within_authority
+FAIL C22    {'annotation then forbid on one line': "LOADED; in-grant call: ['policy.evaluation_error']", 'forbid after a block comment': 'refused at load', 'forbid after a permit on one line': "LOADED; in-grant call: ['policy.evaluation_error']"}
+
+22 attack(s) run, 3 succeeded: C05, C21, C22

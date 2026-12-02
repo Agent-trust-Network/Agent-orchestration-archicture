@@ -1,0 +1,8 @@
+{
+  "criterion_id": "c3",
+  "status": "verified",
+  "reason_code": "count.match",
+  "scope": "purchase_orders bound to grant-0001 in erp-audit as of 2026-11-16T10:00:06Z",
+  "evidence_ids": "ev-0001",
+  "observed": 1
+}

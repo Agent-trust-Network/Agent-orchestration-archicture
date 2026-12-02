@@ -1,0 +1,29 @@
+{
+  "evidence_id": "ev-0001",
+  "task_id": "task-0001",
+  "source_id": "erp-audit",
+  "source_class": "system_of_record",
+  "retrieved_by": {
+    "principal_id": "svc:verifier",
+    "kind": "service"
+  },
+  "retrieved_at": "2026-11-16T10:00:06Z",
+  "retrieval": {
+    "method": "GET /audit/purchase_orders",
+    "query": {
+      "grant_id": "grant-0001"
+    },
+    "complete": true,
+    "error": null
+  },
+  "records": [
+    {
+      "po_id": "PO-7",
+      "vendor_id": "V-100",
+      "amount": 420,
+      "status": "submitted",
+      "grant_id": "grant-0001",
+      "created_at": "2026-11-16T10:00:02Z"
+    }
+  ]
+}

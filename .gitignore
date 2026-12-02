@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+runs/
+*.sqlite
+.pytest_cache/
+# Created by running the harness in this package; your own runs, not the internal kept first runs
+src/harness/e2e/first-run/
+src/harness/e2e/first-run-v2/
+src/harness/adversarial/first-run/

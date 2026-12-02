@@ -1,0 +1,9 @@
+{
+  "criterion_id": "c1",
+  "kind": "record_exists",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "expected": null
+}

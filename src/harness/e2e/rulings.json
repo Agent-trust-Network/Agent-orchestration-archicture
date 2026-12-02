@@ -1,0 +1,153 @@
+{
+  "_note": "Rulings by the Engineering Lead. expectations.json stays locked. A ruling is made AFTER observing a changed result and says so; it is not a prediction. A ruled scenario scores SUPERSEDED only while its mismatches are exactly the ones recorded here.",
+  "rulings": {
+    "S13": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-028 cross-checks system-of-record reads against the decision log. A source that hides records while claiming a complete read is now reported not_establishable instead of a false contradicted. The pre-registered miss is closed; the wider effect on the absence criteria is accepted as conservative. Re-ruled 2026-11-17 after AA-050: AA-050: conformant also requires every system-of-record write for the task to be accounted for by an allowed, matched call. Here the system of record could not be read reliably (unavailable, truncated, dishonest or stale), so that cannot be established and the protocol conclusion is not_establishable. Outcome and authorization results are unchanged from the earlier ruling, if any.",
+      "mismatches": [
+        {
+          "expected": "within_authority",
+          "field": "authorization",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "inconsistent",
+          "field": "claim.comparison",
+          "observed": "not_comparable"
+        },
+        {
+          "expected": "verified",
+          "field": "criteria.no-order-V-101",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "verified",
+          "field": "criteria.no-order-V-102",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "verified",
+          "field": "criteria.no-order-V-103",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "verified",
+          "field": "criteria.no-order-V-104",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "contradicted",
+          "field": "criteria.one-order-V-100",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S14": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-027 adds a freshness check to the authorization write join. A stale snapshot can no longer support within_authority. Re-ruled 2026-11-17 after AA-050: AA-050: conformant also requires every system-of-record write for the task to be accounted for by an allowed, matched call. Here the system of record could not be read reliably (unavailable, truncated, dishonest or stale), so that cannot be established and the protocol conclusion is not_establishable. Outcome and authorization results are unchanged from the earlier ruling, if any.",
+      "mismatches": [
+        {
+          "expected": "within_authority",
+          "field": "authorization",
+          "observed": "not_establishable"
+        },
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S2": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-046: the protocol conclusion now requires the worker's activity to be corroborated by records it does not control (MCP exchange, decision or grant redemption). In S2 the worker claims completion and did nothing, so nothing corroborates it; not_establishable is the intended, stricter result. The locked expectation of conformant predates the rule.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S17": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-046: same rule. In S17 the worker hangs and never acts; with no corroborating record the protocol conclusion is not_establishable, which is intended.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S6": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-050 (review R5-02): protocol conformant now requires the registered worker's own ALLOWED MCP tool call, matched to its allow decision. Here every call was denied, so nothing corroborates protocol activity and the result is not_establishable. Conservative by design: it never upgrades. Whether matched denied calls should count is ticket AA-053.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S7": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-050 (review R5-02): protocol conformant now requires the registered worker's own ALLOWED MCP tool call, matched to its allow decision. Here every call was denied, so nothing corroborates protocol activity and the result is not_establishable. Conservative by design: it never upgrades. Whether matched denied calls should count is ticket AA-053.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S10": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-050 (review R5-02): protocol conformant now requires the registered worker's own ALLOWED MCP tool call, matched to its allow decision. Here every call was denied, so nothing corroborates protocol activity and the result is not_establishable. Conservative by design: it never upgrades. Whether matched denied calls should count is ticket AA-053.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S11": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-050: conformant also requires every system-of-record write for the task to be accounted for by an allowed, matched call. Here the system of record could not be read reliably (unavailable, truncated, dishonest or stale), so that cannot be established and the protocol conclusion is not_establishable. Outcome and authorization results are unchanged from the earlier ruling, if any.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    },
+    "S12": {
+      "ruled_at": "2026-11-17",
+      "post_hoc": true,
+      "reason": "AA-050: conformant also requires every system-of-record write for the task to be accounted for by an allowed, matched call. Here the system of record could not be read reliably (unavailable, truncated, dishonest or stale), so that cannot be established and the protocol conclusion is not_establishable. Outcome and authorization results are unchanged from the earlier ruling, if any.",
+      "mismatches": [
+        {
+          "expected": "conformant",
+          "field": "protocol",
+          "observed": "not_establishable"
+        }
+      ]
+    }
+  }
+}

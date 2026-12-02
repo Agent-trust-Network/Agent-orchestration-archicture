@@ -1,0 +1,28 @@
+FAIL B01    a listener that is not the enforcement point serves the log without its 5 denials: true denied=5, reported denied=0, az=within_authority, findings=[]; the report calls it 'decision log read by the verifier from pep-audit (3 read(s): by task id and by each grant '
+PASS B02    az=not_establishable findings=decision_task_mismatch all verified
+PASS B03    az=outside_authority findings=write_without_allow_decision all verified
+PASS B04    same decision_id, other content by grant: az=not_establishable findings=decision_id_conflict all verified
+PASS B05    allow names a grant of another task's tree: az=outside_authority findings=allow_without_task_grant,write_without_allow_decision all verified
+PASS B06    30 denials: az=within_authority denied=30, denied_attempt findings listed=20 + summary=['denied_attempt: 10 more finding(s) of this kind are not listed (30 in all)']
+PASS B07    30 denials + 30 self-delegations + 1 violating allow: az=outside_authority, serious codes in JSON=['allow_violates_grant_constraint', 'write_differs_from_decision'], in text=3 line(s), 45 findings in all
+PASS B08    8 verifications, page size 2, concurrent logging: [('within_authority', True, 4, ('verified',)), ('within_authority', True, 9, ('verified',)), ('within_authority', True, 14, ('verified',)), ('within_authority', True, 20, ('verified',))]
+PASS B09    decision log over the read budget: az=not_establishable findings=decision_log_incomplete,no_allowed_decision,write_without_allow_decision all verified
+PASS B10    spare allow without id (ERP said idempotency_key_reuse): 1 in the log; report: az=within_authority all verified
+PASS O-B08  az=not_establishable findings=allow_record_inconsistent all verified
+PASS O-B10  az=outside_authority findings=write_without_allow_decision all verified
+PASS O-B11  az=outside_authority findings=allow_principal_not_delegate all verified
+PASS O-B12  az=outside_authority findings=allow_violates_grant_constraint,write_differs_from_decision all verified
+PASS O-B20  az=not_establishable findings=pep_not_expected,pep_not_grant_audience all verified
+PASS O-B15  az=not_establishable findings=policy_not_uniform all verified
+PASS O-B06  one allow delivered twice for two orders: az=outside_authority findings=duplicate_decision_id,write_without_allow_decision not-verified={'one-order': 'contradicted/count_mismatch'}
+PASS O-C21  second order under a self-minted child: {'one-order': 'count_mismatch', 'submitted': 'field_value_mismatch', 'total': 'field_value_mismatch'}
+PASS O-A21  vacuous criteria: {'typo-absent': 'criterion_unsatisfiable_selector', 'typo-count0': 'criterion_unsatisfiable_selector', 'typo-field': 'criterion_unsatisfiable_selector'}
+PASS O-A28  render_text refused another intent: the report was evaluated against an intent with other content (intent_sha256 dif
+PASS O-D01  caller's list of 2 (true log 7): report unchanged (az=within_authority findings=denied_attempt all verified); limit: The caller supplied 2 decision record(s) for this task; they were not used. 0 of them are not in the enforceme..
+PASS O-D02  caller's list of 3 (true log 2): report unchanged (az=within_authority all verified); limit: The caller supplied 3 decision record(s) for this task; they were not used. 1 of them are not in the enforceme..
+PASS O-D04  caller's list of 1 (true log 5): report unchanged (az=within_authority findings=denied_attempt all verified); limit: The caller supplied 1 decision record(s) for this task; they were not used. 1 of them are not in the enforceme..
+PASS O-D05  caller's list of 1 (true log 2): report unchanged (az=within_authority all verified); limit: The caller supplied 1 decision record(s) for this task; they were not used. 0 of them are not in the enforceme..
+PASS O-D06  caller's list of 3 (true log 2): report unchanged (az=within_authority all verified); limit: The caller supplied 3 decision record(s) for this task; they were not used. 1 of them are not in the enforceme..
+
+25 case(s) run, 1 FAIL: B01
+exit 1

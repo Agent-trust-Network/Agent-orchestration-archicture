@@ -1,0 +1,13 @@
+{
+  "collection": "purchase_orders",
+  "match": {
+    "vendor_id": "V-100",
+    "line_count": 1,
+    "rush": false,
+    "cancelled_by": null,
+    "vendor": {
+      "id": "V-100"
+    }
+  },
+  "bound_to_grant": true
+}

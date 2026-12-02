@@ -1,0 +1,19 @@
+{
+  "evidence_id": "ev-0002",
+  "task_id": "task-0001",
+  "source_id": "erp-audit",
+  "source_class": "enforcement_point",
+  "retrieved_by": {
+    "principal_id": "svc:verifier",
+    "kind": "service"
+  },
+  "retrieved_at": "2026-11-16T10:00:06Z",
+  "retrieval": {
+    "method": "GET /decisions",
+    "query": {},
+    "complete": false,
+    "error": "timeout"
+  },
+  "records": [],
+  "content_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+}

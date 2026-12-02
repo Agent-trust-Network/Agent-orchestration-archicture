@@ -1,0 +1,10 @@
+{
+  "criterion_id": "c8",
+  "kind": "field_in_set",
+  "source_id": "erp-audit",
+  "selector": {
+    "collection": "purchase_orders"
+  },
+  "field": "status",
+  "allowed": "submitted"
+}

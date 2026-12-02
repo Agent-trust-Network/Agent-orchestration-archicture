@@ -1,0 +1,15 @@
+{
+  "criterion_id": "c1",
+  "kind": "record_exists",
+  "selector": {
+    "collection": "purchase_orders",
+    "match": {
+      "vendor_id": "V-100",
+      "line_count": 1,
+      "rush": false,
+      "cancelled_by": null
+    },
+    "bound_to_grant": true
+  },
+  "description": "A purchase order exists for this grant"
+}

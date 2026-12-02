@@ -1,0 +1,49 @@
+ASSURANCE RECORD  task task-r4-t07-557df753  generated 2026-11-17T11:43:57.249540Z
+INTENT sha256 e4bec36947f64d396167d2a0241c519ae3fb59122e8067af05debfab59236230
+------------------------------------------------------------------------
+AUTHORIZATION: within_authority
+  scope: decisions recorded by enforcement point erp-mcp for task task-r4-t07-557df753; expected ...
+  decisions considered: 2   denied attempts: 0
+------------------------------------------------------------------------
+PROTOCOL: nonconformant
+  checks: 11   pass 7   fail 1   not checked 3   (each with its detail in the JSON report)
+  fail        a2a_task_reached_terminal_state  (GetTask returned state that is not a known A2A ta...
+  not_checked a2a_state_sequence_legal  (no state history is served by the worker for this task: ...
+  not_checked a2a_claim_artifact_well_formed  (the task is not in a terminal state; a claim is du...
+  (1 more check(s) that did not pass in the JSON report)
+------------------------------------------------------------------------
+OUTCOME: 7 criteria, each stands alone; there is no combined result
+  one-order   verified            count_matches  [evidence items: 3]
+      asked: kind=count_equals; expected_count=1; match={"vendor_id":"V-100"}
+  submitted   verified            field_matches  [evidence items: 2]
+      asked: kind=field_equals; field=status; expected="submitted"; match={"vendor_id":"V-100"}
+  total       verified            field_matches  [evidence items: 2]
+      asked: kind=field_equals; field=total_minor; expected=45000; match={"vendor_id":"V-100"}
+  none-V-101  verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-101"}
+  none-V-102  verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-102"}
+  none-V-103  verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-103"}
+  none-V-104  verified            record_absent_confirmed  [evidence items: 3]
+      asked: kind=record_absent; match={"vendor_id":"V-104"}
+------------------------------------------------------------------------
+CLAIM (agent's statement, not evidence): completed; compared with outcome results: consistent
+------------------------------------------------------------------------
+LIMITS
+  - A result means the record shows the stated criterion; it is not proof that the work is correct.
+  - Assumes an honest authorization server, enforcement point, system of record and verifier.
+  - Covers only the sources and enforcement point named here; other write paths are not covered.
+  - A system of record that omits records is detected only if the decision log names the record.
+  - The decision log is the enforcement point's own, as the verifier read it: a compromised
+    enforcement point, or one that does not log, is not detected, except where a write found in the
+    system of record under a task grant has no allowed decision.
+  - Sources named by the criteria: erp-audit.
+  - Protocol checks establish that what the verifier itself saw on the wire, and what the
+    enforcement point recorded, conform to A2A and MCP as the verifier is configured to expect them;
+    not that what the worker reports about its own task is true: the task, its state history and its
+    claim are the worker's own account, read by the verifier over its own connection.
+  - Protocol checks not performed: a2a_state_sequence_legal, a2a_claim_artifact_well_formed,
+    self_reported_agrees_with_observed.
+  - The agent's claim was read by the verifier itself from the A2A task artifact; it is still only
+    the agent's statement.

@@ -1,0 +1,38 @@
+{
+  "grant_id": "grant-0001",
+  "parent_grant_id": "grant-0000",
+  "task_id": "task-0001",
+  "delegator": {
+    "principal_id": "agent:coordinator-py",
+    "kind": "agent",
+    "issuer": "authz-sim"
+  },
+  "delegate": {
+    "principal_id": "agent:worker-ts",
+    "kind": "agent",
+    "issuer": "authz-sim"
+  },
+  "audience": "erp-mcp",
+  "permitted_actions": [
+    {
+      "action": "po.create",
+      "resource_type": "purchase_order",
+      "constraints": {
+        "vendor_in": [
+          "V-100"
+        ],
+        "max_amount": 500
+      }
+    },
+    {
+      "action": "po.read",
+      "resource_type": "purchase_order"
+    }
+  ],
+  "max_calls": 1,
+  "requires_approval": false,
+  "not_before": "2026-11-16T10:00:01Z",
+  "expires_at": "2026-11-16T10:05:00Z",
+  "revoked_at": null,
+  "scope": "*"
+}

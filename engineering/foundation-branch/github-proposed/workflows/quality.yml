@@ -1,0 +1,56 @@
+# Proposed, NEVER RUN on any runner. Nothing here is a working control until it has run and branch protection requires it.
+# It runs only on pull requests and on manual dispatch, so pushing a branch starts nothing.
+# Enabling Actions on a private repository can use billed minutes: founder decision D-F3.
+# `pull_request` (not `pull_request_target`): the job has a read-only token and no secrets, so a pull request
+# cannot use it to write to the repository. It also means the workflow file of the pull request itself is what
+# runs: a pull request that edits this file or tools/quality/ checks itself. Only code-owner review of those paths
+# (CODEOWNERS plus branch protection, D-F2) closes that.
+name: quality
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Revision this commit will merge into (required; a run without a base is not a full run)
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    # The slow suites took 29, 75 and 23 minutes when run side by side on 4 cores (docs/engineering/VERIFY.md).
+    # Run time on a hosted runner is unknown. 300 is below the hosted limit of 360.
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The pull request's own head commit, not GitHub's temporary merge commit: results belong to one commit.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: "0.11.32"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - name: Install (Python and Node from lock files; ruff pinned by version, not by hash)
+        run: |
+          uv sync --frozen
+          (cd agents/worker_ts && npm ci --ignore-scripts)
+          uv tool install ruff==0.16.9
+      - name: Verify (full; includes both gates and the adversarial pack; compares against the target revision)
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          INPUT_BASE: ${{ inputs.base }}
+        run: |
+          export AA_BASE="${PR_BASE_SHA:-$INPUT_BASE}"
+          tools/quality/verify.sh "$RUNNER_TEMP/verify"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: verify-logs
+          path: ${{ runner.temp }}/verify

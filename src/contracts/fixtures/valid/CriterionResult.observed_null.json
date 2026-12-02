@@ -1,0 +1,8 @@
+{
+  "criterion_id": "c4",
+  "status": "not_establishable",
+  "reason_code": "retrieval.incomplete",
+  "scope": "erp-audit read did not complete",
+  "evidence_ids": [],
+  "observed": null
+}

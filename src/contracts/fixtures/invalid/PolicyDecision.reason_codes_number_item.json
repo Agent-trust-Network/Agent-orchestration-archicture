@@ -1,0 +1,27 @@
+{
+  "decision_id": "dec-0001",
+  "at": "2026-11-16T10:00:02Z",
+  "pep_id": "erp-mcp",
+  "pdp": "cedar 4.x",
+  "policy_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "principal": {
+    "principal_id": "agent:worker-ts",
+    "kind": "agent",
+    "issuer": "authz-sim"
+  },
+  "grant_id": "grant-0001",
+  "task_id": "task-0001",
+  "action": "po.create",
+  "resource": {
+    "type": "purchase_order",
+    "vendor_id": "V-100",
+    "amount": 420
+  },
+  "context": {
+    "calls_used": 0
+  },
+  "decision": "allow",
+  "reason_codes": [
+    1
+  ]
+}

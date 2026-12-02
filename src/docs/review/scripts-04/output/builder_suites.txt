@@ -1,0 +1,22 @@
+----------------------------------------------------------------------
+Ran 392 tests in 46.973s
+
+OK
+Ran 73 tests in 24.706s
+
+OK
+Ran 73 tests in 9.341s
+
+OK
+Ran 45 tests in 29.233s
+
+OK
+✔ task store: one scope for every caller, and tasks leave after the retention (0.198875ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.187792

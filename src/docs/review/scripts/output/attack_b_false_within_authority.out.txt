@@ -1,0 +1,22 @@
+PASS B01    outside_authority  findings=['no_allowed_decision', 'write_without_allow_decision']
+PASS B02    outside_authority / outside_authority
+PASS B03    outside_authority / outside_authority
+PASS B04    outside_authority / outside_authority
+PASS B05    not_establishable / outside_authority
+FAIL B06    within_authority decision_ids=['dec-1', 'dec-1'] findings=[]
+PASS B07    not_establishable  findings=['pep_not_grant_audience']
+FAIL B08    within_authority  findings=[]
+PASS B09    outside_authority  findings=['allow_action_not_in_grant']
+FAIL B10    within_authority  findings=[] limit statement present=True
+FAIL B11    within_authority  findings=[]
+FAIL B12    within_authority scope says: ...t; grant constraints and call limits were not re-evaluated findings=[]
+PASS B13    other task_id: not_establishable; null task_id: within_authority
+FAIL B14    within_authority  findings=['parent_grant_not_supplied']
+FAIL B15    within_authority  findings=[]
+FAIL B16    within_authority  findings=[]
+PASS B17    not_establishable  findings=['write_join_not_possible']
+FAIL B18    within_authority  findings=[]
+PASS B19    not_establishable  findings=['write_evidence_incomplete']
+FAIL B20    within_authority (the verifier has no notion of which enforcement point it expects) findings=[]
+
+20 attack(s) run, 10 succeeded: B06, B08, B10, B11, B12, B14, B15, B16, B18, B20

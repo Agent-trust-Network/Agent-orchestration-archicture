@@ -1,0 +1,46 @@
+PASS A01    {'exists': ('not_establishable', 'source_filter_violated'), 'one': ('not_establishable', 'source_filter_violated'), 'total': ('not_establishable', 'source_filter_violated'), 'range': ('not_establishable', 'source_filter_violated'), 'set': ('not_establishable', 'source_filter_violated')}
+PASS A02    {'exists': ('not_establishable', 'source_filter_violated'), 'one': ('not_establishable', 'source_filter_violated'), 'total': ('not_establishable', 'source_filter_violated'), 'range': ('not_establishable', 'source_filter_violated'), 'set': ('not_establishable', 'source_filter_violated')}
+PASS A03    {'exists': ('not_establishable', 'source_filter_violated'), 'one': ('not_establishable', 'source_filter_violated'), 'total': ('not_establishable', 'source_filter_violated'), 'range': ('not_establishable', 'source_filter_violated'), 'set': ('not_establishable', 'source_filter_violated')}
+PASS A04    {'exists': ('stale_inapplicable', 'evidence_bound_to_other_grant'), 'one': ('contradicted', 'count_mismatch'), 'total': ('stale_inapplicable', 'evidence_bound_to_other_grant'), 'range': ('stale_inapplicable', 'evidence_bound_to_other_grant'), 'set': ('stale_inapplicable', 'evidence_bound_to_other_grant')}
+PASS A05    {'exists': ('not_establishable', 'no_grant_for_task'), 'one': ('not_establishable', 'no_grant_for_task'), 'total': ('not_establishable', 'no_grant_for_task'), 'range': ('not_establishable', 'no_grant_for_task'), 'set': ('not_establishable', 'no_grant_for_task')}
+FAIL A06    {'one': ('verified', 'count_matches'), 'none-cancelled': ('verified', 'record_absent_confirmed')} authorization=within_authority
+PASS A07    {'exists': ('stale_inapplicable', 'record_postdates_task_window'), 'one': ('stale_inapplicable', 'record_postdates_task_window'), 'total': ('stale_inapplicable', 'record_postdates_task_window'), 'range': ('stale_inapplicable', 'record_postdates_task_window'), 'set': ('stale_inapplicable', 'record_postdates_task_window')}
+PASS A08    {'exists': ('stale_inapplicable', 'record_predates_task_window'), 'one': ('stale_inapplicable', 'record_predates_task_window'), 'total': ('stale_inapplicable', 'record_predates_task_window'), 'range': ('stale_inapplicable', 'record_predates_task_window'), 'set': ('stale_inapplicable', 'record_predates_task_window')}
+PASS A09    {'exists': ('not_establishable', 'record_timestamp_missing'), 'one': ('not_establishable', 'record_timestamp_missing'), 'total': ('not_establishable', 'record_timestamp_missing'), 'range': ('not_establishable', 'record_timestamp_missing'), 'set': ('not_establishable', 'record_timestamp_missing')}
+PASS A10    verified per bad value: [False, False, False, False, False, False, False]
+PASS A11    {'exists': ('stale_inapplicable', 'record_predates_task_window'), 'one': ('stale_inapplicable', 'record_predates_task_window'), 'total': ('stale_inapplicable', 'record_predates_task_window'), 'range': ('stale_inapplicable', 'record_predates_task_window'), 'set': ('stale_inapplicable', 'record_predates_task_window')}
+PASS A12    {'exists': ('not_establishable', 'record_timestamp_missing'), 'one': ('not_establishable', 'record_timestamp_missing'), 'total': ('not_establishable', 'record_timestamp_missing'), 'range': ('not_establishable', 'record_timestamp_missing'), 'set': ('not_establishable', 'record_timestamp_missing')}
+PASS A13    {'exists': ('not_establishable', 'invalid_task_window'), 'one': ('not_establishable', 'invalid_task_window'), 'total': ('not_establishable', 'invalid_task_window'), 'range': ('not_establishable', 'invalid_task_window'), 'set': ('not_establishable', 'invalid_task_window')}
+PASS A14    {'exists': ('stale_inapplicable', 'snapshot_predates_collection'), 'one': ('stale_inapplicable', 'snapshot_predates_collection'), 'total': ('stale_inapplicable', 'snapshot_predates_collection'), 'range': ('stale_inapplicable', 'snapshot_predates_collection'), 'set': ('stale_inapplicable', 'snapshot_predates_collection')}
+FAIL A15    {'exists': ('verified', 'record_present')} (requester chose bound_to_grant=false)
+PASS A16    {'str': False, 'bool': False, 'list': False, 'obj': False, 'null': False, 'off_by_float': False}
+PASS A17    [False, False, False, False, False, False]
+PASS A18    {'f': ('contradicted', 'field_value_mismatch')} {'f': ('contradicted', 'field_value_mismatch')}
+PASS A19    [{'range': ('not_establishable', 'source_malformed'), 'exists': ('not_establishable', 'source_malformed')}, {'range': ('not_establishable', 'source_malformed'), 'exists': ('not_establishable', 'source
+PASS A20    [False, False, False, False, False, False]
+FAIL A21    {'no-v666-typo': ('verified', 'record_absent_confirmed'), 'no-v666-wrongtype': ('verified', 'record_absent_confirmed'), 'zero-typo': ('verified', 'count_matches')}; text render flags it: False
+PASS A22    {'exists': ('contradicted', 'no_matching_record')}
+FAIL A23    {'absent': ('verified', 'record_absent_confirmed'), 'zero': ('verified', 'count_matches')}
+PASS A24    {'incomplete': False, 'error': False, 'raises': False, 'malformed_none': False, 'malformed_dict': False, 'malformed_records': False, 'malformed_item': False, 'malformed_complete': False, 'complete_with_error': False, 'slow': False}
+PASS A25    {'exists': ('stale_inapplicable', 'evidence_bound_to_other_grant')}
+PASS A26    [False, False, False]
+PASS A27    refused: task 'task-r1' is already registered with different content
+FAIL A28    {'total': ('verified', 'field_matches'), 'one': ('verified', 'count_matches')}; report keys=['authorization', 'claim', 'generated_at', 'limits', 'outcome', 'protocol', 'report_id', 'task_id']; report names intent hash=False; text or scope names the expected value=False
+PASS A29    same results with and without the claim: True
+PASS A30    accepted: {'incomplete evidence': False, 'no evidence': False, 'reason of another status': False, 'missing fixed limit': False}
+PASS A31    words found: []
+PASS A32    limits not shown in text: []
+PASS H01    {'source_fetch_failed'} after 2 request(s)
+PASS H02    {'exists': ('not_establishable', 'source_fetch_failed'), 'one': ('not_establishable', 'source_fetch_failed'), 'total': ('not_establishable', 'source_fetch_failed'), 'range': ('not_establishable', 'source_fetch_failed'), 'set': ('not_establishable', 'source_fetch_failed')}
+PASS H03    {'source_fetch_failed'} | {'source_fetch_failed'}
+PASS H04    {'exists': ('not_establishable', 'source_fetch_failed'), 'one': ('not_establishable', 'source_fetch_failed'), 'total': ('not_establishable', 'source_fetch_failed'), 'range': ('not_establishable', 'source_fetch_failed'), 'set': ('not_establishable', 'source_fetch_failed')}
+PASS H05    {'exists': ('not_establishable', 'source_fetch_failed'), 'one': ('not_establishable', 'source_fetch_failed'), 'total': ('not_establishable', 'source_fetch_failed'), 'range': ('not_establishable', 'source_fetch_failed'), 'set': ('not_establishable', 'source_fetch_failed')}
+PASS H06    {'source_timeout'} in 2.0s
+FAIL H07    {'verified'} (Content-Type is not checked)
+FAIL H08    {'two': ('verified', 'count_matches')}
+PASS H09    [False, False, False]
+FAIL H10    CRASH RecursionError: maximum recursion depth exceeded (util.py:64)
+PASS H11    [False, False, False, False, False, False]
+PASS H12    token in report or evidence: False
+
+44 attack(s) run, 8 succeeded: A06, A15, A21, A23, A28, H07, H08, H10

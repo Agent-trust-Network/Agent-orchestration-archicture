@@ -1,0 +1,11 @@
+{
+  "action": "po.create",
+  "resource_type": "purchase_order",
+  "constraints": {
+    "vendor_in": [
+      "V-100"
+    ],
+    "max_amount": 500
+  },
+  "wildcard": true
+}

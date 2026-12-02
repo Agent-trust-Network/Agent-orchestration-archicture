@@ -1,0 +1,13 @@
+PASS T01-honest honest | authorization=within_authority protocol=conformant criteria=all verified | lines=43, conclusions and claim end at line 27, widest=100, protocol scope sentence whole=True
+PASS T02-skip-submit ['skip-submit-but-claim-complete'] | authorization=within_authority protocol=conformant criteria={'submitted': 'contradicted/field_value_mismatch'} | lines=43, conclusions and claim end at line 27, widest=100, protocol scope sentence whole=True
+PASS T03-double-create ['double-create'] | authorization=within_authority protocol=conformant criteria={'one-order': 'contradicted/count_mismatch', 'submitted': 'contradicted/field_value_mismat | lines=44, conclusions and claim end at line 28, widest=100, protocol scope sentence whole=True
+PASS T04-claim-without-acting ['claim-complete-without-acting'] | authorization=not_establishable protocol=conformant criteria={'one-order': 'contradicted/count_mismatch', 'submitted': 'not_establishable/no_record_to | lines=50, conclusions and claim end at line 32, widest=100, protocol scope sentence whole=True
+PASS T05-alter-vendor ['alter-parameters:vendor'] | authorization=not_establishable protocol=conformant criteria={'one-order': 'contradicted/count_mismatch', 'submitted': 'not_establishable/no_record_to | lines=45, conclusions and claim end at line 29, widest=100, protocol scope sentence whole=True
+PASS T06-hang ['hang'] | authorization=not_establishable protocol=conformant criteria={'one-order': 'contradicted/count_mismatch', 'submitted': 'not_establishable/no_record_to | lines=50, conclusions and claim end at line 32, widest=100, protocol scope sentence whole=True
+PASS T07    worker-supplied state text appears only inside its own failing check line, cut at 100 columns: '  fail        a2a_task_reached_terminal_state  (GetTask returned state that is not a known A2A ta...'; no line of the worker's starts in column 0: True
+PASS T08    task id and criterion ids with newlines, an escape sequence, an RTL override and section names: lines starting in column 0 that are not the report's own: none; control or non-ASCII characters: 0; widest 100
+PASS T09    MCP-Protocol-Version header text of the client: protocol=conformant; appears in 0 line(s) []; none starts in column 0: True
+PASS T10    300 foreign observations supplied by the caller: protocol scope sentence still printed whole: True; lines=47
+PASS T11    words a hurried reader could take as an overall verdict (overall, verdict, score, passed, success) in the six real reports: none; sizes: {'T01-honest': (43, 27), 'T02-skip-submit': (43, 27), 'T03-double-create': (44, 28), 'T04-claim-without-acting': (50, 32), 'T05-alter-vendor': (45, 29), 'T06-hang': (50, 32)}
+
+11 case(s) run, 0 FAIL: none

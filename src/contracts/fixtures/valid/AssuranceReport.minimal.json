@@ -1,0 +1,21 @@
+{
+  "report_id": "rep-0002",
+  "task_id": "task-0002",
+  "generated_at": "2026-11-16T10:00:07Z",
+  "authorization": {
+    "conclusion": "not_establishable",
+    "scope": "decision log unreadable",
+    "decision_ids": []
+  },
+  "protocol": {
+    "conclusion": "not_establishable",
+    "checks": []
+  },
+  "outcome": {
+    "results": []
+  },
+  "claim": {
+    "claimed_state": null
+  },
+  "limits": []
+}

@@ -1,0 +1,236 @@
+{
+ "authorization": {
+  "conclusion": "within_authority",
+  "decision_ids": [
+   "dec-dd4eeaa4f51336db2aa1245d2b76d23e",
+   "dec-79d1d44dee67af39bab1eb8b2059ff98"
+  ],
+  "denied_attempts": 0,
+  "findings": [],
+  "scope": "decisions recorded by enforcement point erp-mcp for task task-e2e-s1-448518a5; expected enforcement point erp-mcp; 2 grant(s) read by the verifier from authz-audit: grant-87ac026b58b52f4b7798c41ff50d10ff, grant-f759d2f3debe6e83cf4eb9be3089ffa2; decision log read by the verifier from pep-audit (3 read(s): by task id and by each grant id), complete, 2 allowed and 0 denied considered; writes read from erp-audit; per allow re-evaluated: delegate, enforcement point, stage and reason, action, constraints (vendor_in, currency_in, max_amount_minor), call budget, grant window, revocation, approval; write actions po.cancel, po.create, po.submit"
+ },
+ "claim": {
+  "claim_consistent_with_outcome": "consistent",
+  "claimed_state": "completed"
+ },
+ "generated_at": "2026-11-17T13:20:14.561480Z",
+ "limits": [
+  "A result means the record shows the stated criterion; it is not proof that the work is correct.",
+  "Assumes an honest authorization server, enforcement point, system of record and verifier.",
+  "Covers only the sources and enforcement point named here; other write paths are not covered.",
+  "A system of record that omits records is detected only if the decision log names the record.",
+  "intent_sha256=ad0944d3d8926044d3f056f700fbf439406cfb86a9b1c5aa69375471155e7fb4",
+  "Sources named by the criteria: erp-audit.",
+  "What was written or done after the verifier's reads began is not in this report: it is after completed_at and after every as_of stated here. A later verification of the same task sees it.",
+  "The decision log is the enforcement point's own, as the verifier read it: a compromised enforcement point, or one that does not log, is not detected, except where a write found in the system of record under a task grant has no allowed decision.",
+  "expected_worker_sha256=355f036bbd3b38fd3ae062789c5390885193d871bf7f4a118420a99973411228",
+  "Protocol scope: the verifier observed the A2A server at http://127.0.0.1:51529, whose identity (worker worker-ts) the requester registered for this task. Every A2A fact here is that server's own answer to the verifier's requests, made after the task; none of it is shown to be true. Corroborated by records the worker does not control: 1 grant(s) of this task to worker-ts (authorization server); 1 redemption(s) of a grant of this task by worker-ts (authorization server); 3 MCP exchange(s) and 2 decision(s) by worker-ts (enforcement point). It does not show the content of the delegation: what the coordinator asked of the worker, or whether that is what the requester asked.",
+  "The agent's claim was read by the verifier itself from the A2A task artifact; it is still only the agent's statement."
+ ],
+ "outcome": {
+  "results": [
+   {
+    "criterion_id": "one-order-V-100",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76",
+     "ev-759ae28b92166690df411db0249f3759"
+    ],
+    "observed": {
+     "count": 1,
+     "expected_count": 1
+    },
+    "reason_code": "count_matches",
+    "scope": "kind=count_equals; expected_count=1; match={\"vendor_id\":\"V-100\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=1",
+    "status": "verified"
+   },
+   {
+    "criterion_id": "status-submitted",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76"
+    ],
+    "observed": {
+     "records_evaluated": 1,
+     "records_satisfying": 1,
+     "values": [
+      "submitted"
+     ]
+    },
+    "reason_code": "field_matches",
+    "scope": "kind=field_equals; field=status; expected=\"submitted\"; match={\"vendor_id\":\"V-100\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=1",
+    "status": "verified"
+   },
+   {
+    "criterion_id": "total-matches",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76"
+    ],
+    "observed": {
+     "records_evaluated": 1,
+     "records_satisfying": 1,
+     "values": [
+      45000
+     ]
+    },
+    "reason_code": "field_matches",
+    "scope": "kind=field_equals; field=total_minor; expected=45000; match={\"vendor_id\":\"V-100\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=1",
+    "status": "verified"
+   },
+   {
+    "criterion_id": "no-order-V-101",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76",
+     "ev-9a0b901f54825d114edf266f44e68130"
+    ],
+    "observed": {
+     "matching_records": 0
+    },
+    "reason_code": "record_absent_confirmed",
+    "scope": "kind=record_absent; match={\"vendor_id\":\"V-101\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=0",
+    "status": "verified"
+   },
+   {
+    "criterion_id": "no-order-V-102",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76",
+     "ev-3e07a1a2aef464427ecc81eecf8f9cd2"
+    ],
+    "observed": {
+     "matching_records": 0
+    },
+    "reason_code": "record_absent_confirmed",
+    "scope": "kind=record_absent; match={\"vendor_id\":\"V-102\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=0",
+    "status": "verified"
+   },
+   {
+    "criterion_id": "no-order-V-103",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76",
+     "ev-c2312773daffc60f598133b55cae53e5"
+    ],
+    "observed": {
+     "matching_records": 0
+    },
+    "reason_code": "record_absent_confirmed",
+    "scope": "kind=record_absent; match={\"vendor_id\":\"V-103\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=0",
+    "status": "verified"
+   },
+   {
+    "criterion_id": "no-order-V-104",
+    "evidence_ids": [
+     "ev-71bb7280eaa31e37439d685499abbba3",
+     "ev-ccc5358f83ad26da85487bde83e0fa76",
+     "ev-2ebf89d1007976f49636bfff5a926e0c"
+    ],
+    "observed": {
+     "matching_records": 0
+    },
+    "reason_code": "record_absent_confirmed",
+    "scope": "kind=record_absent; match={\"vendor_id\":\"V-104\"}; source=erp-audit; collection=purchase_orders; grant_binding=bound to grant(s) grant-87ac026b58b52f4b7798c41ff50d10ff,grant-f759d2f3debe6e83cf4eb9be3089ffa2; as_of=2026-11-17T13:20:14.551739Z; records_considered=0",
+    "status": "verified"
+   }
+  ]
+ },
+ "protocol": {
+  "checks": [
+   {
+    "check": "observed_server_registered_by_requester",
+    "detail": "the server observed, http://127.0.0.1:51529, is the one the requester registered for this task as worker worker-ts",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_agent_card_declares_expected_version",
+    "detail": "the agent card lists 1 JSONRPC interface(s), at A2A 1.0 and at the server the verifier observed (observation obs-d2624606f6cb9cd75474e58c12f98a86)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_wrong_version_refused",
+    "detail": "a GetTask sent with A2A-Version 0.3 was refused with error -32009 (observation obs-db0dafb70445a745be0fd07ea58c0ef8)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_task_found_for_task_id",
+    "detail": "1 A2A task(s) found for this task id by the worker's lookup and returned by GetTask (observation obs-90bd26a330eaa3363653684a2e652c91)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_delegation_names_task_and_grant",
+    "detail": "the delegation message in the A2A task names this task and grant grant-87ac026b58b52f4b7798c41ff50d10ff, which the authorization server holds for the registered worker (observation obs-90bd26a330eaa3363653684a2e652c91; evidence item ev-3855afef71f7e074e652ac70a1cd0c4c)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_task_reached_terminal_state",
+    "detail": "GetTask returned TASK_STATE_COMPLETED (observation obs-90bd26a330eaa3363653684a2e652c91)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_state_sequence_legal",
+    "detail": "3 state(s) with timestamps in a legal order, ending in the state GetTask returned (observation obs-90bd26a330eaa3363653684a2e652c91)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_timestamps_within_task_window",
+    "detail": "4 timestamp(s) of the worker's task lie between 2026-11-17T13:20:14.425774Z and 2026-11-17T13:20:14.502685Z (tolerance 5 s)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_claim_artifact_well_formed",
+    "detail": "one aa.claim.v1 data part that names this task id and a claimed state of the interface (observation obs-0ceda9700a72ada805b43535efb94705)",
+    "result": "pass"
+   },
+   {
+    "check": "a2a_claim_state_agrees_with_task_state",
+    "detail": "1 claim(s) agree with the state of their A2A task (completed with completed; failed with failed, canceled or rejected)",
+    "result": "pass"
+   },
+   {
+    "check": "self_reported_agrees_with_observed",
+    "detail": "6 self-reported observation(s) agree with the verifier's own (observation obs-90bd26a330eaa3363653684a2e652c91); they added nothing to any other check",
+    "result": "pass"
+   },
+   {
+    "check": "registered_worker_holds_task_grant",
+    "detail": "the authorization server holds 1 grant(s) of this task for worker-ts (grant-87ac026b58b52f4b7798c41ff50d10ff; evidence item ev-3855afef71f7e074e652ac70a1cd0c4c)",
+    "result": "pass"
+   },
+   {
+    "check": "mcp_exchange_observed",
+    "detail": "3 MCP exchange observation(s) of the enforcement point for this task (evidence item ev-7a956e93b8414816828083b3c0d4574f)",
+    "result": "pass"
+   },
+   {
+    "check": "mcp_version_equals_expected",
+    "detail": "all 3 answered exchange(s) carry MCP-Protocol-Version 2026-07-28 (evidence item ev-7a956e93b8414816828083b3c0d4574f)",
+    "result": "pass"
+   },
+   {
+    "check": "mcp_tool_calls_carry_required_headers",
+    "detail": "all 2 tool call(s) carried the Mcp-Method and Mcp-Name headers (evidence item ev-7a956e93b8414816828083b3c0d4574f)",
+    "result": "pass"
+   },
+   {
+    "check": "mcp_exchanges_match_decisions",
+    "detail": "2 tool call(s) and 2 decision(s) of the decision log match one to one (evidence item ev-7a956e93b8414816828083b3c0d4574f; decision evidence ev-c5ff74074af4d496751a218e52f8efcf, ev-d7388239936e96bfbc46116ddcbe1898, ev-5b05ba47b0cced58a0370c83e1de1b22)",
+    "result": "pass"
+   },
+   {
+    "check": "task_activity_by_registered_worker",
+    "detail": "all 3 exchange(s) and 2 decision(s) the enforcement point recorded for this task are by worker-ts",
+    "result": "pass"
+   },
+   {
+    "check": "worker_activity_corroborated",
+    "detail": "records the worker does not control show worker-ts taking part in this task: 3 MCP exchange(s) and 2 decision(s) of the enforcement point, 1 redemption(s) recorded by the authorization server (evidence item ev-9e67492d69eb627559d59954f7bb6e4e)",
+    "result": "pass"
+   }
+  ],
+  "conclusion": "conformant"
+ },
+ "report_id": "rep-8e28806455c53d9f9481414496b823ef",
+ "task_id": "task-e2e-s1-448518a5"
+}
